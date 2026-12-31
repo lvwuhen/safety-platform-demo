@@ -42,6 +42,129 @@
     const four = STORE.groupCount('personnel', 'personLevel');
     const hot = ins.filter(i => i.status !== '已归档' && (i.maxLevel === '重大安全隐患' || i.maxLevel === '较大安全隐患')).slice(0, 6);
 
+    /* ---- 16.1 风险地图：区域 → 项目 → 风险点 三级下钻 + 就近调用救援资源 ---- */
+    const st = ctx.state; st.mp = st.mp || { area: '', proj: '' };
+    const AREA_C = { '思明片区': [118.10, 24.46], '湖里片区': [118.17, 24.52], '集美片区': [118.08, 24.60], '海沧片区': [118.00, 24.50] };
+    const areAll = Object.keys(AREA_C);
+    const toXY = (ll) => [((ll[0] - 117.94) / 0.28) * 92 + 4, ((24.64 - ll[1]) / 0.24) * 62 + 6];
+    const distKm = (a, b) => {
+      const R = 6371, dLat = (b[1] - a[1]) * Math.PI / 180, dLng = (b[0] - a[0]) * Math.PI / 180;
+      const s = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a[1] * Math.PI / 180) * Math.cos(b[1] * Math.PI / 180) * Math.pow(Math.sin(dLng / 2), 2);
+      return 2 * R * Math.asin(Math.sqrt(s));
+    };
+    const coordOf = (code) => { const p = PROJECTS.find(x => x.code === code); return p ? [p.lng, p.lat] : [118.08, 24.50]; };
+    const RANK = { '一级': 4, '二级': 3, '三级': 2, '四级': 1 };
+    const hzOf = (code) => hz.filter(h => h.projectCode === code);
+    const openOf = (code) => ins.filter(i => i.projectCode === code && i.status !== '已归档').length;
+    const siteOf = (code) => STORE.count('emergencySite', r => r.projectCode === code);
+    const projRank = (code) => hzOf(code).reduce((m, h) => Math.max(m, RANK[h.riskLevel] || 0), 0);
+    const colorOf = (rk) => rk >= 4 ? '#D64545' : rk === 3 ? '#D98A00' : rk === 2 ? '#3596D2' : '#8B95A3';
+    const rankTag = (rk) => `<span class="tag ${rk >= 4 ? 'red' : rk === 3 ? 'orange' : 'blue'}">${rk >= 4 ? '一级' : rk === 3 ? '二级' : rk === 2 ? '三级' : '四级及以下'}</span>`;
+    const areaRank = (a) => PROJECTS.filter(p => p.area === a).reduce((m, p) => Math.max(m, projRank(p.code)), 0);
+    const nearestRes = (p) => {
+      const base = [p.lng, p.lat]; const out = [];
+      STORE.all('emergencyForce').filter(f => f.status !== '停用').forEach(f => {
+        const ll = AREA_C[f.area] || [118.08, 24.50];
+        out.push({ type: '救援力量', name: f.name, code: f.forceCode, ll, km: distKm(base, ll), extra: f.personCount + ' 人 · ' + f.leader });
+      });
+      STORE.all('emergencyDevice').forEach(d => {
+        const ll = coordOf(d.projectCode);
+        out.push({ type: '救援设备', name: d.name + ' ' + d.model, code: d.deviceCode, ll, km: distKm(base, ll), extra: d.count + ' 台 · ' + d.status });
+      });
+      STORE.all('emergencyGoods').forEach(g => {
+        const ll = coordOf(g.projectCode);
+        out.push({ type: '救援物资', name: g.name, code: g.goodsCode, ll, km: distKm(base, ll), extra: g.quantity + g.unit + ' · 到 ' + g.expireDate });
+      });
+      return out.sort((a, b) => a.km - b.km);
+    };
+
+    const mapBlock = () => {
+      const lv = st.mp.proj ? 2 : (st.mp.area ? 1 : 0);
+      const selArea = st.mp.area;
+      const selProj = st.mp.proj ? PROJECTS.find(p => p.code === st.mp.proj) : null;
+      let marks = '';
+      if (lv === 0) {
+        areAll.forEach(a => {
+          const [x, y] = toXY(AREA_C[a]);
+          const cnt = PROJECTS.filter(p => p.area === a).length;
+          marks += `<g data-maparea="${t(a)}" style="cursor:pointer">
+            <circle cx="${x}" cy="${y}" r="11" fill="${colorOf(areaRank(a))}" opacity="0.14"></circle>
+            <circle cx="${x}" cy="${y}" r="5.2" fill="${colorOf(areaRank(a))}"></circle>
+            <text x="${x}" y="${y + 12.6}" text-anchor="middle" font-size="3.4" fill="#242A31">${t(a)}</text>
+            <text x="${x}" y="${y + 17}" text-anchor="middle" font-size="2.9" fill="#5A6673">${cnt} 个项目</text></g>`;
+        });
+      } else if (lv === 1) {
+        const [cx, cy] = toXY(AREA_C[selArea]);
+        marks += `<ellipse cx="${cx}" cy="${cy}" rx="21" ry="15" fill="${colorOf(areaRank(selArea))}" opacity="0.10" stroke="${colorOf(areaRank(selArea))}" stroke-dasharray="2 2" stroke-width="0.4"></ellipse>`;
+        PROJECTS.filter(p => p.area === selArea).forEach(p => {
+          const [x, y] = toXY([p.lng, p.lat]);
+          const r = 2.4 + Math.min(3.4, openOf(p.code) * 0.2);
+          marks += `<g data-mapproj="${p.code}" style="cursor:pointer">
+            <circle cx="${x}" cy="${y}" r="${(r + 2.4).toFixed(1)}" fill="${colorOf(projRank(p.code))}" opacity="0.18"></circle>
+            <circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${colorOf(projRank(p.code))}"></circle>
+            <text x="${x}" y="${(y - r - 1.6).toFixed(1)}" text-anchor="middle" font-size="2.8" fill="#242A31">${t(p.name.slice(0, 9))}</text></g>`;
+        });
+      } else {
+        const p = selProj; const [x, y] = toXY([p.lng, p.lat]);
+        const spots = hzOf(p.code).slice(0, 6);
+        marks += `<circle cx="${x}" cy="${y}" r="4.2" fill="#1F6FB2"></circle>`;
+        spots.forEach((h, i) => {
+          const ang = (Math.PI * 2 / Math.max(1, spots.length)) * i;
+          const sx = x + Math.cos(ang) * 10, sy = y + Math.sin(ang) * 8;
+          marks += `<line x1="${x}" y1="${y}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#B9C4CF" stroke-width="0.3"></line>
+            <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.1" fill="${colorOf(RANK[h.riskLevel] || 0)}"><title>${t(h.name)} · ${t(h.riskLevel)}</title></circle>`;
+        });
+        nearestRes(p).slice(0, 3).forEach(n => {
+          const [rx, ry] = toXY(n.ll);
+          marks += `<line x1="${x}" y1="${y}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#D98A00" stroke-width="0.35" stroke-dasharray="1.4 1.4"></line>
+            <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="1.9" fill="#D98A00"><title>${t(n.name)} · ${n.km.toFixed(1)} km</title></circle>`;
+        });
+        marks += `<text x="${x}" y="${(y - 6.2).toFixed(1)}" text-anchor="middle" font-size="3" fill="#1F6FB2">${t(p.name.slice(0, 10))}</text>`;
+      }
+      const svg = `<svg viewBox="0 0 100 74" style="width:100%;height:300px;background:#F5F7F9;border:1px solid #E5EAF0;border-radius:8px">
+        ${[16, 32, 48, 64].map(yy => `<line x1="2" y1="${yy}" x2="98" y2="${yy}" stroke="#E9EEF3" stroke-width="0.3"></line>`).join('')}
+        ${[20, 40, 60, 80].map(xx => `<line x1="${xx}" y1="2" x2="${xx}" y2="72" stroke="#E9EEF3" stroke-width="0.3"></line>`).join('')}
+        <text x="3.5" y="8" font-size="2.8" fill="#8B95A3">厦门市 · 示意坐标（118.0°E–118.2°E / 24.4°N–24.6°N）</text>
+        ${marks}</svg>`;
+
+      const crumb = `<div class="tiny" style="margin:0 0 8px">
+        <a class="cell-link" data-mapback="0">厦门市</a>
+        ${selArea ? ` / <a class="cell-link" data-mapback="1">${t(selArea)}</a>` : ''}
+        ${selProj ? ` / <span class="cell-strong">${t(selProj.name)}</span>` : ''}
+        <span class="muted"> · 色阶按最高风险等级（红=一级 / 橙=二级 / 蓝=三级 / 灰=四级）</span></div>`;
+
+      let sideHead, sideRows;
+      if (lv === 0) {
+        sideHead = [{ t: '片区' }, { t: '项目' }, { t: '危险源' }, { t: '未闭环' }, { t: '最高风险' }, { t: '操作', w: 1 }];
+        sideRows = areAll.map(a => {
+          const ps = PROJECTS.filter(p => p.area === a);
+          return [t(a), ps.length + ' 个', ps.reduce((s, p) => s + hzOf(p.code).length, 0),
+            ps.reduce((s, p) => s + openOf(p.code), 0), rankTag(areaRank(a)),
+          `<a class="btn sm" data-maparea="${t(a)}">下钻</a>`];
+        });
+      } else if (lv === 1) {
+        sideHead = [{ t: '项目' }, { t: '类型' }, { t: '危险源' }, { t: '未闭环' }, { t: '重点部位' }, { t: '操作', w: 1 }];
+        sideRows = PROJECTS.filter(p => p.area === selArea).map(p => [t(p.name), t(p.type), hzOf(p.code).length, openOf(p.code), siteOf(p.code),
+          `<a class="btn sm primary" data-mapproj="${p.code}">下钻</a>`]);
+      } else {
+        const near = nearestRes(selProj).slice(0, 5);
+        sideHead = [{ t: '就近救援资源' }, { t: '类别' }, { t: '详情' }, { t: '距离' }, { t: '操作', w: 1 }];
+        sideRows = near.map(n => [`<span class="cell-strong">${t(n.name)}</span>`, `<span class="tag gold">${t(n.type)}</span>`, t(n.extra),
+          `<b>${n.km.toFixed(1)}</b> km`, `<a class="btn sm" data-call="${t(n.code)}" data-callname="${t(n.name)}" data-callkm="${n.km.toFixed(1)}">调用</a>`]);
+      }
+
+      return `<div class="card" style="margin-bottom:14px">
+        <div class="card-head"><div class="card-title">风险地图 <small>区域 → 项目 → 风险点 三级下钻</small></div>
+          <span class="tiny muted">点片区下钻到项目，点项目查看风险点与就近可调用资源</span></div>
+        <div class="card-pad">
+          ${crumb}
+          <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start">
+            <div>${svg}</div>
+            <div>${table(sideHead, sideRows, { empty: '当前层级暂无数据' })}</div>
+          </div>
+        </div></div>`;
+    };
+
     el.innerHTML = `
       ${head(page, `<select class="select" data-org><option value="">全部机构（集团）</option>
           ${ORGS.filter(o => o.type === '成员公司').map(o => `<option value="${o.code}" ${role.org === o.code ? 'selected' : ''}>${t(o.name)}</option>`).join('')}</select>
@@ -79,6 +202,7 @@
             </div>
           </div></div>
       </div>
+      ${mapBlock()}
       <div class="card">
         <div class="card-head"><div class="card-title">重点风险点与督办 <small>重大/较大隐患未闭环</small></div>
           <span class="tiny muted">可从风险点直接发起督办，跟踪到办结</span></div>
@@ -88,6 +212,30 @@
         `<a class="btn sm primary" data-sup="${t(r.checkCode)}">督办</a>`]), { empty: '本机构暂无未闭环的重大隐患，状态良好' })}
       </div>`;
     bindSpec(el, page);
+    el.querySelectorAll('[data-maparea]').forEach(b => b.onclick = () => { st.mp = { area: b.dataset.maparea, proj: '' }; CUSTOM.dashboard(el, ctx); });
+    el.querySelectorAll('[data-mapproj]').forEach(b => b.onclick = () => { st.mp = { area: st.mp.area, proj: b.dataset.mapproj }; CUSTOM.dashboard(el, ctx); });
+    el.querySelectorAll('[data-mapback]').forEach(b => b.onclick = () => {
+      st.mp = (+b.dataset.mapback) === 0 ? { area: '', proj: '' } : { area: st.mp.area, proj: '' };
+      CUSTOM.dashboard(el, ctx);
+    });
+    el.querySelectorAll('[data-call]').forEach(b => b.onclick = () => {
+      const nm = b.dataset.callname, km = b.dataset.callkm;
+      UI.modal({
+        title: '就近调用救援资源', width: 'narrow',
+        body: `<div class="form-grid" style="grid-template-columns:1fr">
+          <div class="form-item"><label>调用对象</label><div class="readonly-val">${t(nm)}（距「${t(((PROJECTS.find(p => p.code === st.mp.proj) || {}).name) || '所选项目')}」约 ${t(km)} km）</div></div>
+          <div class="form-item"><label>调用事由<span class="req">*</span></label><textarea class="textarea" id="callWhy">汛期现场应急处置，需立即支援排水与照明。</textarea></div>
+          <div class="form-item"><label>到位时限<span class="req">*</span></label><input class="input" type="datetime-local" id="callTime" value="2026-12-31T14:00" /></div>
+          <div class="form-item"><label>通知方式</label><div class="readonly-val">短信 + 系统消息（队长与机构安全管理员）</div></div></div>`,
+        footer: `<button class="btn" data-act="closeModal">取消</button><button class="btn primary" data-act="ok">确认调用</button>`,
+        onMount(root) {
+          root.querySelector('[data-act="ok"]').onclick = () => {
+            UI.closeModal();
+            UI.toast('调用指令已下发：' + nm + '，已按到位时限推送队长与机构安全管理员', 'ok');
+          };
+        }
+      });
+    });
     el.querySelectorAll('[data-drill]').forEach(b => b.onclick = () => {
       const k = b.dataset.drill;
       const map = { person: 'personnel-four', hazard: 'hazard-prod', inspection: 'inspection-query', closed: 'inspection-query', overdue: 'inspection-query' };
@@ -453,7 +601,7 @@
         <h2>六、待确认假设</h2>
         <ul>
           <li>审批流节点人员按现网“流程人员配置”口径（流程类型+人员类型+机构+项目+选择人员）；<b>现网无节点时限</b>，如需限期办结需另行提出需求。</li>
-          <li>地图服务选型未定（驾驶舱地图打点、就近调用救援力量），原型以坐标字段占位。</li>
+          <li>地图服务选型未定：原型已按<b>内置坐标示意底图</b>实现区域/项目/风险点分布、三级下钻与就近调用（项目主数据带 lng/lat），生产可替换为集团 GIS 底图，点位数据同源。</li>
           <li>相关方与门禁系统核验、短信通道计费口径，方案未明确，按“预留接口”处理。</li>
           <li>历史数据迁移的字段对照表与项目拆分口径需业务确认后固化。</li>
         </ul>
@@ -521,7 +669,7 @@
     ['14 新闻管理', '14.1 新增编辑（封面、标签、排序）· 14.2 列表（发布、删除）', 'news-list', '已覆盖'],
     ['14 新闻管理', '14.3 小程序新闻中心', 'mobile（新闻中心）', '已覆盖'],
     ['15 操作手册', '15.1 上传编辑 · 15.2 列表与下载', 'manual-list', '已覆盖'],
-    ['16 领导驾驶舱', '16.1 地图交互', 'dashboard（地图占位）', '待确认'],
+    ['16 领导驾驶舱', '16.1 地图交互', 'dashboard（风险地图 · 三级下钻 · 就近调用）', '已覆盖'],
     ['16 领导驾驶舱', '16.2 人员统计（四类/建筑一线/生产一线）', 'dashboard', '已覆盖'],
     ['16 领导驾驶舱', '16.3 危险源统计 · 16.4 应急统计 · 16.5 隐患整治统计 · 16.6 履职概况', 'dashboard', '已覆盖'],
     ['16 领导驾驶舱', '16.7 驾驶舱督办', 'dashboard（发起督办）', '已覆盖'],
@@ -582,7 +730,7 @@
         r[3] === '已覆盖' ? '<span class="tag green">已覆盖</span>' : r[3] === '配置化' ? '<span class="tag blue">配置化</span>' : '<span class="tag orange">待确认</span>']))}</div>
       <div class="card" style="margin-top:14px"><div class="card-head"><div class="card-title">待确认假设清单</div></div>
         <div class="card-pad"><ul class="spec-list">
-          <li><b>驾驶舱地图</b>：方案要求区域/项目/风险点地图分布与就近调用，但未指定地图服务；原型以项目坐标字段占位，接口预留。</li>
+          <li><b>驾驶舱地图</b>：方案要求区域/项目/风险点地图分布与就近调用；原型已实现地图分布 + 三级下钻 + 就近调用（内置坐标示意底图，不依赖第三方地图服务），生产替换 GIS 底图即可。</li>
           <li><b>审批流节点与时限（已裁决）</b>：现网流程配置仅支持选择人员，无节点时限；原型已删除 24/48 小时时限与超时升级规则，如需限期办结需另行提出需求。</li>
           <li><b>相关方门禁核验</b>：方案未提及与门禁系统联动，按“预留接口、暂不实现”处理。</li>
           <li><b>短信计费与通道能力</b>：短信条数、模板审核流程依赖一体化短信平台，按 70 字/条口径预留。</li>

@@ -15,7 +15,7 @@
   /* ---------------- 导航 ---------------- */
   function buildNav() {
     const nav = document.getElementById('nav');
-    const html = GROUPS.map(g => {
+    const html = GROUPS.filter(g => !g.hidden).map(g => {
       const pages = PAGES.filter(p => p.group === g.id);
       if (!pages.length) return '';
       const open = pages.some(p => p.id === (APP.pageId || 'workbench'));

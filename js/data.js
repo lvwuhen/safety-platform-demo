@@ -14,14 +14,14 @@ const ORGS = [
 ];
 
 const PROJECTS = [
-  { code: 'XM-001', name: '杏林湾商务营运中心', org: 'YG', type: '经营场所', area: '集美片区', manager: '林建国', phone: '13805921001' },
-  { code: 'XM-002', name: '地丰公寓·海沧店', org: 'YG', type: '经营场所', area: '海沧片区', manager: '吴敏', phone: '13805921002' },
-  { code: 'XM-003', name: '马銮湾新城 A3 地块安置房', org: 'JS', type: '工程项目', area: '海沧片区', manager: '陈志远', phone: '13805921003' },
-  { code: 'XM-004', name: '集美新城学村二期', org: 'JS', type: '工程项目', area: '集美片区', manager: '黄伟', phone: '13805921004' },
-  { code: 'XM-005', name: '五缘湾湿地公园养护标段', org: 'ST', type: '工程项目', area: '湖里片区', manager: '许文强', phone: '13805921005' },
-  { code: 'XM-006', name: '集众储备地·湖边水库北侧', org: 'ST', type: '储备地', area: '湖里片区', manager: '郑海', phone: '13805921006' },
-  { code: 'XM-007', name: '人居四格·莲前环卫基地', org: 'CS', type: '经营场所', area: '思明片区', manager: '张丽', phone: '13805921007' },
-  { code: 'XM-008', name: '人居四格·鼓浪屿保洁站', org: 'CS', type: '经营场所', area: '思明片区', manager: '杨帆', phone: '13805921008' }
+  { code: 'XM-001', name: '杏林湾商务营运中心', org: 'YG', type: '经营场所', area: '集美片区', manager: '林建国', phone: '13805921001', lng: 118.0700, lat: 24.6100 },
+  { code: 'XM-002', name: '地丰公寓·海沧店', org: 'YG', type: '经营场所', area: '海沧片区', manager: '吴敏', phone: '13805921002', lng: 118.0300, lat: 24.4900 },
+  { code: 'XM-003', name: '马銮湾新城 A3 地块安置房', org: 'JS', type: '工程项目', area: '海沧片区', manager: '陈志远', phone: '13805921003', lng: 117.9900, lat: 24.5300 },
+  { code: 'XM-004', name: '集美新城学村二期', org: 'JS', type: '工程项目', area: '集美片区', manager: '黄伟', phone: '13805921004', lng: 118.0900, lat: 24.6000 },
+  { code: 'XM-005', name: '五缘湾湿地公园养护标段', org: 'ST', type: '工程项目', area: '湖里片区', manager: '许文强', phone: '13805921005', lng: 118.1800, lat: 24.5300 },
+  { code: 'XM-006', name: '集众储备地·湖边水库北侧', org: 'ST', type: '储备地', area: '湖里片区', manager: '郑海', phone: '13805921006', lng: 118.1600, lat: 24.5100 },
+  { code: 'XM-007', name: '人居四格·莲前环卫基地', org: 'CS', type: '经营场所', area: '思明片区', manager: '张丽', phone: '13805921007', lng: 118.1400, lat: 24.4800 },
+  { code: 'XM-008', name: '人居四格·鼓浪屿保洁站', org: 'CS', type: '经营场所', area: '思明片区', manager: '杨帆', phone: '13805921008', lng: 118.0700, lat: 24.4400 }
 ];
 
 /* ---------------- 角色与数据权限 ---------------- */
@@ -1018,7 +1018,7 @@ const ENTITIES = {
 const GROUPS = [
   { id: 'g-workbench', name: '工作台', icon: '▤' },
   { id: 'g-person', name: '人员与履职', icon: '☰' },
-  { id: 'g-credit', name: '人员信用', icon: '◈' },
+  { id: 'g-credit', name: '人员信用（方案取消）', icon: '◈', hidden: 1 },
   { id: 'g-hazard', name: '危险源与隐患', icon: '⚠' },
   { id: 'g-monitor', name: '重大危险源监测', icon: '◉' },
   { id: 'g-patrol', name: '巡更与部署', icon: '◎' },

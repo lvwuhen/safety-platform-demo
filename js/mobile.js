@@ -7,12 +7,11 @@
   const CUSTOM = global.CUSTOM;
   const t = (x) => UI.esc(x);
 
-  /* 宫格入口与现网小程序「首页/安全管理」一一对齐（2026-12-31 核对，共 25 个入口，分 10 组） */
+  /* 宫格入口与现网小程序「首页/安全管理」对齐（2026-12-31 核对）；按建设方案附件对比清单第 5 条取消「人员信用」，故较现网少 1 个入口（24 个 / 10 组） */
   const MINI_MODULES = [
     { k: 'orgSurvey', g: '', n: '机构安全概况', i: '况', entity: 'project', view: 'orgSurvey' },
     { k: 'person', g: '人员管理', n: '四类人员', i: '人', entity: 'personnel', view: 'personnel' },
     { k: 'frontline', g: '人员管理', n: '一线人员', i: '工', entity: 'personnel', filter: { personType: '一线人员' } },
-    { k: 'credit', g: '人员管理', n: '人员信用', i: '信', entity: 'creditRecord' },
     { k: 'hazard', g: '风险分级管控及隐患排查治理', n: '危险源管理', i: '⚠', entity: 'hazardSource' },
     { k: 'inspection', g: '风险分级管控及隐患排查治理', n: '隐患排查治理', i: '✓', entity: 'inspection', create: 'inspectionNew' },
     { k: 'patrol', g: '风险分级管控及隐患排查治理', n: '安全巡更', i: '◎', entity: 'patrolTask', create: 'patrolRun' },
