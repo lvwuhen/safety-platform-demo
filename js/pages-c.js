@@ -147,8 +147,8 @@
 
   /* ===================== 四、人员信用（现网：人员管理—人员信用管理） ===================== */
   addPage({
-    id: 'credit-list', name: '人员信用管理', group: 'g-credit', entity: 'creditRecord', itemName: '信用记录', codePrefix: 'XY',
-    desc: '现网“人员管理—人员信用管理”：登记一线与四类人员违规情形并扣分，经审核、审批后计入个人信用分。',
+    id: 'credit-list', name: '人员信用', group: 'g-credit', entity: 'creditRecord', itemName: '信用记录', codePrefix: 'XY',
+    desc: '现网“人员管理—人员信用”：登记一线与四类人员违规情形并扣分，经审核、审批后计入个人信用分（现网菜单名为「人员信用」）。',
     columns: ['creditCode', 'personName', 'orgCode', 'projectCode', 'scene', 'level', 'score', 'occurDate', 'status', 'approveTime'],
     filters: [{ k: 'orgCode', label: '所属机构', type: 'org' }, { k: 'level', label: '扣分等级', enum: 'creditLevel', type: 'select' }, { k: 'status', label: '流程状态', enum: 'creditStatus', type: 'select' }, { k: 'occurDate', label: '发生日期', type: 'date' }],
     actions: [{ key: 'create', label: '登记违规扣分', primary: true }, { key: 'export', label: '导出信用台账' }],

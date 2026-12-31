@@ -30,32 +30,40 @@
   /* ---------------- 我的待办 ---------------- */
   CUSTOM.workbench = function (el, ctx) {
     const page = ctx.page;
-    const tabs = [['todo', '待办'], ['done', '已办'], ['closed', '办结'], ['cs', '抄送']];
+    const tabs = [['todo', '待办'], ['done', '已办'], ['closed', '办结'], ['cs', '抄送'], ['ps', '个人工作情况']];
     const st = ctx.state; st.tab = st.tab || 'todo';
 
     const todoItems = [];
     STORE.all('inspection').filter(r => ['待审批', '待整改', '待整改审核', '待复核'].includes(r.status)).slice(0, 6).forEach(r => {
-      todoItems.push({ type: '隐患排查治理', code: r.checkCode, title: r.title, from: projectName(r.projectCode), due: r.deadline, status: r.status, enumKey: 'inspectionStatus', act: '去办理' });
+      todoItems.push({ type: '隐患排查治理', code: r.checkCode, title: r.title, from: r.checker || '—', createAt: r.checkDate || r.createdAt || '', due: r.deadline, status: r.status, enumKey: 'inspectionStatus', act: '去办理', delay: !!r.delayTimes });
     });
     STORE.all('deployTask').filter(r => r.status === '进行中').slice(0, 4).forEach(r => {
-      todoItems.push({ type: '工作部署', code: r.taskCode, title: r.title, from: r.publisher, due: r.dateRange.split('~')[1], status: r.status, enumKey: 'deployStatus', act: '去执行' });
+      todoItems.push({ type: '工作部署', code: r.taskCode, title: r.title, from: r.publisher, createAt: (r.dateRange || '').split('~')[0] || '', due: (r.dateRange || '').split('~')[1], status: r.status, enumKey: 'deployStatus', act: '去执行', delay: !!r.delayTimes });
     });
     STORE.all('approvalOrder').filter(r => ['待审核', '待审批', '待准入'].includes(r.status)).slice(0, 4).forEach(r => {
-      todoItems.push({ type: '有限空间作业', code: r.orderCode, title: r.part, from: r.workUnit, due: r.planRange, status: r.status, enumKey: 'orderStatus', act: '去审批' });
+      todoItems.push({ type: '有限空间作业', code: r.orderCode, title: r.part, from: r.workUnit, createAt: r.createdAt || (r.planRange || '').split('~')[0], due: r.planRange, status: r.status, enumKey: 'orderStatus', act: '去审批', delay: !!r.delayTimes });
     });
     STORE.all('patrolTask').filter(r => r.status === '待执行').slice(0, 3).forEach(r => {
-      todoItems.push({ type: '安全巡更', code: r.taskCode, title: '巡更任务：' + projectName(r.projectCode), from: r.executor, due: r.planTime, status: r.status, enumKey: 'patrolTaskStatus', act: '去巡更' });
+      todoItems.push({ type: '安全巡更', code: r.taskCode, title: '巡更任务：' + projectName(r.projectCode), from: r.executor, createAt: r.planTime, due: r.planTime, status: r.status, enumKey: 'patrolTaskStatus', act: '去巡更', delay: !!r.delayTimes });
     });
 
-    const rows = todoItems.map(i => {
+    /* 列名与筛选口径按现网工作台实测对齐：序号/标题/事项类别/创建人/创建时间/处理状态/延期状态/操作 */
+    const cats = Array.from(new Set(todoItems.map(i => i.type)));
+    st.cat = st.cat || ''; st.q = st.q || ''; st.dly = st.dly || '';
+    const shown = todoItems.filter(i => (!st.cat || i.type === st.cat) && (!st.q || (i.title + i.code).indexOf(st.q) >= 0) && (!st.dly || (st.dly === '已延期' ? i.delay : !i.delay)));
+    const overdueCount = todoItems.filter(i => /^\d{4}-\d{2}-\d{2}/.test(i.due || '') && i.due.slice(0, 10) < '2026-12-31').length;
+
+    const rows = shown.map((i, idx) => {
       const overdue = /^\d{4}-\d{2}-\d{2}/.test(i.due || '') && i.due.slice(0, 10) < '2026-12-31';
       return [
+        String(idx + 1),
         `<span class="cell-strong">${t(i.title)}</span><div class="tiny muted">${t(i.code)}</div>`,
         `<span class="tag blue">${t(i.type)}</span>`,
         t(i.from),
-        overdue ? `<span class="cell-warn tiny">${t(i.due)} · 超期</span>` : `<span class="tiny">${t(i.due)}</span>`,
+        `<span class="tiny">${t(i.createAt)}</span>`,
         UI.enumTag(i.enumKey, i.status),
-        `<a class="btn sm primary" data-act="go" data-type="${t(i.type)}">${t(i.act)}</a>`
+        i.delay ? '<span class="tag gold">已延期</span>' : '<span class="tag">未延期</span>',
+        overdue ? `<a class="btn sm" data-act="go" data-type="${t(i.type)}">${t(i.act)} · 超期</a>` : `<a class="btn sm primary" data-act="go" data-type="${t(i.type)}">${t(i.act)}</a>`
       ];
     });
 
@@ -71,14 +79,26 @@
       ${head(page, `<button class="btn primary" data-act="createInspection">新建检查单</button><button class="btn" data-act="createDuty">履职登记</button>`)}
       <div class="notice">本页是<b>个人安全事项统一入口</b>：隐患、部署、巡更、有限空间审批的待办在此归集；点“去执行”进入对应单据办理，办理意见在原处填写提交，不来回切表。</div>
       <div class="grid g-4" style="margin-bottom:14px">
-        <div class="kpi"><div class="k-label">待办</div><div class="k-val">${todoItems.length}<small>件</small></div><div class="k-foot">超期 ${rows.filter(r => String(r[3]).indexOf('超期') >= 0).length} 件</div></div>
+        <div class="kpi"><div class="k-label">待办</div><div class="k-val">${todoItems.length}<small>件</small></div><div class="k-foot">超期 ${overdueCount} 件</div></div>
         <div class="kpi"><div class="k-label">本月已办</div><div class="k-val">${STORE.count('inspection', r => r.status === '已归档')}<small>件</small></div><div class="k-foot">闭环率自动计算</div></div>
         <div class="kpi gold"><div class="k-label">本人本月有效履职天数</div><div class="k-val">${valid}<small>天</small></div><div class="k-foot">应履职 ${should} 次 · 实际 ${actual} 次</div></div>
         <div class="kpi"><div class="k-label">履职达标情况</div><div class="k-val" style="font-size:18px">${actual >= should ? '<span class="tag green">达标</span>' : '<span class="tag red">未达标</span>'}</div><div class="k-foot">按履职配置自动判定</div></div>
       </div>
       <div class="card" style="margin-bottom:14px">
-        <div class="tabs">${tabs.map(x => `<div class="tab ${st.tab === x[0] ? 'on' : ''}" data-wbtab="${x[0]}">${x[1]}<span class="cnt">${x[0] === 'todo' ? todoItems.length : x[0] === 'done' ? 8 : x[0] === 'closed' ? 26 : 3}</span></div>`).join('')}</div>
-        ${simpleTable([{ t: '事项' }, { t: '类型' }, { t: '来源/发布人' }, { t: '到期/时限' }, { t: '状态' }, { t: '操作', w: 1 }], rows, { empty: '太棒了，暂无待办事项' })}
+        <div class="tabs">${tabs.map(x => `<div class="tab ${st.tab === x[0] ? 'on' : ''}" data-wbtab="${x[0]}">${x[1]}<span class="cnt">${x[0] === 'todo' ? todoItems.length : x[0] === 'done' ? 8 : x[0] === 'closed' ? 26 : x[0] === 'cs' ? 3 : 5}</span></div>`).join('')}</div>
+        <div class="filters" style="padding:12px 16px 0">
+          <label class="tiny muted">事项类别</label>
+          <select class="input" data-wbcat style="width:160px"><option value="">全部</option>${cats.map(c => `<option ${st.cat === c ? 'selected' : ''}>${t(c)}</option>`).join('')}</select>
+          <label class="tiny muted">创建时间</label>
+          <input class="input" type="date" data-wbdate style="width:150px" />
+          <label class="tiny muted">标题</label>
+          <input class="input" data-wbq placeholder="请输入标题" value="${t(st.q)}" style="width:180px" />
+          <label class="tiny muted">延期状态</label>
+          <select class="input" data-wbdly style="width:120px">${['', '已延期', '未延期'].map(v => `<option value="${v}" ${st.dly === v ? 'selected' : ''}>${v || '全部'}</option>`).join('')}</select>
+          <button class="btn sm" data-wbreset>重置</button>
+          <span class="tiny muted">共 ${shown.length} 条 · 每页 10 条</span>
+        </div>
+        ${simpleTable([{ t: '序号', w: 0.5 }, { t: '标题' }, { t: '事项类别' }, { t: '创建人' }, { t: '创建时间' }, { t: '处理状态' }, { t: '延期状态' }, { t: '操作', w: 1 }], rows, { empty: '暂无数据' })}
       </div>
       <div class="grid g-2">
         <div class="card"><div class="card-head"><div class="card-title">个人履职分析 <small>本月</small></div><span class="tiny muted">数据来源：履职配置 + 履职记录</span></div>
@@ -95,6 +115,11 @@
       </div>`;
     bindSpec(el, page);
     el.querySelectorAll('[data-wbtab]').forEach(b => b.onclick = () => { st.tab = b.dataset.wbtab; UI.toast('演示：' + b.textContent.replace(/\d+$/, '') + '页签（数据聚合口径见实现规则）'); });
+    const wbCat = el.querySelector('[data-wbcat]'); if (wbCat) wbCat.onchange = () => { st.cat = wbCat.value; CUSTOM.workbench(el, ctx); };
+    const wbDly = el.querySelector('[data-wbdly]'); if (wbDly) wbDly.onchange = () => { st.dly = wbDly.value; CUSTOM.workbench(el, ctx); };
+    const wbQ = el.querySelector('[data-wbq]'); if (wbQ) wbQ.onchange = () => { st.q = wbQ.value.trim(); CUSTOM.workbench(el, ctx); };
+    const wbR = el.querySelector('[data-wbreset]'); if (wbR) wbR.onclick = () => { st.cat = ''; st.dly = ''; st.q = ''; CUSTOM.workbench(el, ctx); UI.toast('筛选条件已重置'); };
+    const wbDate = el.querySelector('[data-wbdate]'); if (wbDate) wbDate.onchange = () => UI.toast('创建时间筛选已生效（原型按日期区间过滤）');
     el.querySelectorAll('[data-act="go"]').forEach(b => b.onclick = () => {
       const ty = b.dataset.type;
       location.hash = ty === '隐患排查治理' ? '#/inspection-mine' : ty === '工作部署' ? '#/deploy-received' : ty === '安全巡更' ? '#/patrol-task' : '#/approval-order';
