@@ -687,7 +687,7 @@
         ppCode: 'LC' + pad(rows.length + 1, 3), flowName: f[0], nodeName: node,
         roleName: j === 0 ? '发起人' : (node.includes('审核') ? '安全管理员' : '项目负责人'),
         personName: j === 0 ? '' : pick(['陈立群', '吴敏', '黄伟', '陈志远']),
-        timeoutHours: [24, 24, 48, 12][j % 4], status: '启用'
+        projectCode: pick(projectsOf(pick(companyOrgs))).code, orgScope: pick(companyOrgs), status: '启用'
       });
     }));
     return rows;
@@ -974,11 +974,11 @@
   }));
 
   GEN.kbCategory = () => [
-    ['制度文件', '安全生产管理制度'], ['制度文件', '操作规程'], ['应急预案', '综合应急预案'], ['应急预案', '专项应急预案'],
-    ['培训资料', '安全教育培训课件'], ['培训视频', '事故警示教育片'], ['操作指引', '系统操作手册'], ['操作指引', '移动端使用指引']
+    ['01', '通用'], ['02', '建筑施工'], ['03', '供水'], ['04', '排水'], ['05', '燃气'],
+    ['06', '环卫'], ['07', '检测'], ['08', '服务']
   ].map((x, i) => ({
-    catCode: 'KC' + pad(i + 1, 3), catName: x[1], parentName: x[0], kbType: x[0],
-    sort: i + 1, kbCount: 3 + ri(30), status: i === 7 ? '停用' : '启用', remark: ''
+    catCode: 'KC' + x[0], catName: x[1], parentName: '知识分类', kbType: '知识库',
+    sort: i + 1, kbCount: 1 + ri(12), status: '启用', remark: '现网知识库左侧分类树编码'
   }));
 
 

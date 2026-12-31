@@ -216,7 +216,7 @@
       <div class="mini-fld"><label>整改要求</label><textarea data-mf="req" rows="2">3 日内补齐防护并报监理验收</textarea></div>
       <div class="mini-fld"><label>定位（小程序自动采集，不可修改）</label><div class="v tiny" style="color:var(--primary)">118.1032, 24.4821 · 集美区·杏林湾</div></div>
       <div class="mini-fld"><label>现场照片（0-9 张，≤10MB/张）</label><div class="v"><span class="mini-btn">＋ 拍照/相册</span> <span class="tiny muted">已选 2 张</span></div></div>
-      <div class="mini-note">提交后进入“待审批”，按配置的审批人自动流转；时限与 PC 端一致（检查日期 +7 天，重大隐患 +3 天）。可先存草稿。</div>
+      <div class="mini-note">提交后进入“待审批”，按配置的审批人自动流转（现网无审批节点时限）；整改期限与 PC 端一致（检查日期 +7 天，重大隐患 +3 天）。可先存草稿。</div>
     </div>
     <div class="mini-submit" data-msubmit="inspection">提交</div>
     <div class="mini-submit ghost" data-msubmit="draft">存草稿</div>`;

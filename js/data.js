@@ -46,7 +46,7 @@ const ROLES = [
 const ENUMS = {
   orgType: { label: '机构类型', items: [['集团', '集团', 'gold'], ['成员公司', '成员公司', 'blue'], ['项目部', '项目部', 'gray'], ['片区', '片区', 'gray']] },
   projectType: { label: '项目类型', items: [['工程项目', '工程项目', 'blue'], ['经营场所', '经营场所', 'gold'], ['储备地', '储备地', 'orange'], ['办公场所', '办公场所', 'gray']] },
-  projectStatus: { label: '项目状态', items: [['待审核', '待审核', 'orange'], ['待审批', '待审批', 'orange'], ['已生效', '已生效', 'green'], ['已禁用', '已禁用', 'gray']] },
+  projectStatus: { label: '项目状态', items: [['待审核', '待审核', 'orange'], ['待审批', '待审批', 'orange'], ['在建', '在建', 'blue'], ['已生效', '已生效', 'green'], ['已禁用', '已禁用', 'gray']] },
   personType: { label: '人员大类', items: [['四类人员', '四类人员', 'blue'], ['一线人员', '一线人员', 'gold']] },
   personLevel: { label: '人员分类', items: [['A类', 'A类', 'gold'], ['B类', 'B类', 'blue'], ['C类', 'C类', 'gray'], ['D类', 'D类', 'gray'], ['建筑一线', '建筑一线', 'orange'], ['生产一线', '生产一线', 'orange']] },
   personStatus: { label: '在岗状态', items: [['在岗', '在岗', 'green'], ['离岗', '离岗', 'gray'], ['待进场', '待进场', 'orange']] },
@@ -690,8 +690,9 @@ const ENTITIES = {
       ['nodeName', '节点名称', 'text', { req: 1, w: 120 }],
       ['roleName', '处理角色', 'text', { req: 1, w: 130 }],
       ['personName', '指定人员', 'text', { w: 150, note: '为空则按角色收件；多人时按“或签/会签”配置' }],
-      ['timeoutHours', '节点时限(小时)', 'number', { min: 1, max: 240, w: 120, note: '超时按提醒规则推送催办' }],
-      ['status', '状态', 'select', { enum: 'enabled', w: 80 }]
+      ['projectCode', '项目/经营所', 'project', { req: 1, w: 170, note: '现网必填' }],
+      ['orgScope', '组织机构', 'org', { req: 1, w: 140, note: '现网必填' }],
+      ['status', '状态', 'select', { enum: 'enabled', w: 80, note: '现网字段为“是否启用”' }]
     ]
   },
   dataPerm: {

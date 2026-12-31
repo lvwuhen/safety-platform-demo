@@ -203,7 +203,7 @@
           <div class="tl-item on"><div class="tl-top">检查上报 <span class="tl-meta">${t(row.createdAt)} · ${t(row.checker)}</span></div>
             <div class="tl-body">现场检查并提交，隐患 ${row.hazardCount} 条，最高等级 ${t(row.maxLevel)}。</div></div>
           ${idx >= 1 ? `<div class="tl-item on"><div class="tl-top">检查审批 <span class="tl-meta">${t(row.createdAt)} · 流程引擎</span></div>
-            <div class="tl-body">${row.status === '审批驳回' ? '审批驳回：隐患描述不完整，请补充照片后重新提交。' : row.status === '审核驳回' ? '审核驳回：整改照片与隐患不对应，请重新反馈。' : row.status === '待审批' ? '待审批人处理（节点时限 24 小时，超时自动催办）。' : '审批通过，转受检单位整改。'}</div></div>` : ''}
+            <div class="tl-body">${row.status === '审批驳回' ? '审批驳回：隐患描述不完整，请补充照片后重新提交。' : row.status === '审核驳回' ? '审核驳回：整改照片与隐患不对应，请重新反馈。' : row.status === '待审批' ? '待审批人处理（按消息提醒规则催办；现网无节点时限）。' : '审批通过，转受检单位整改。'}</div></div>` : ''}
           ${idx >= 2 ? `<div class="tl-item ${idx > 2 ? 'on' : ''}"><div class="tl-top">整改反馈 <span class="tl-meta">受检单位负责人</span></div>
             <div class="tl-body">${idx > 2 ? '已提交整改措施与整改后照片（2 张）。' : '待提交：需逐条反馈并上传整改后照片。'}</div></div>` : ''}
           ${idx >= 3 ? `<div class="tl-item ${idx > 3 ? 'on' : ''}"><div class="tl-top">整改审核 <span class="tl-meta">发起人</span></div>
@@ -452,7 +452,7 @@
 
         <h2>六、待确认假设</h2>
         <ul>
-          <li>审批流节点人员、时限按行业通行做法预置（24/48 小时），需与集团一体化审批流引擎实际配置对齐。</li>
+          <li>审批流节点人员按现网“流程人员配置”口径（流程类型+人员类型+机构+项目+选择人员）；<b>现网无节点时限</b>，如需限期办结需另行提出需求。</li>
           <li>地图服务选型未定（驾驶舱地图打点、就近调用救援力量），原型以坐标字段占位。</li>
           <li>相关方与门禁系统核验、短信通道计费口径，方案未明确，按“预留接口”处理。</li>
           <li>历史数据迁移的字段对照表与项目拆分口径需业务确认后固化。</li>
@@ -583,7 +583,7 @@
       <div class="card" style="margin-top:14px"><div class="card-head"><div class="card-title">待确认假设清单</div></div>
         <div class="card-pad"><ul class="spec-list">
           <li><b>驾驶舱地图</b>：方案要求区域/项目/风险点地图分布与就近调用，但未指定地图服务；原型以项目坐标字段占位，接口预留。</li>
-          <li><b>审批流节点与时限</b>：方案仅说明“复用一体化审批流引擎”，具体节点人员与时限按行业通行做法预置（24/48 小时），需与中台核对。</li>
+          <li><b>审批流节点与时限（已裁决）</b>：现网流程配置仅支持选择人员，无节点时限；原型已删除 24/48 小时时限与超时升级规则，如需限期办结需另行提出需求。</li>
           <li><b>相关方门禁核验</b>：方案未提及与门禁系统联动，按“预留接口、暂不实现”处理。</li>
           <li><b>短信计费与通道能力</b>：短信条数、模板审核流程依赖一体化短信平台，按 70 字/条口径预留。</li>
           <li><b>历史数据迁移字段对照</b>：旧平台表结构未知，迁移页仅表达流程与批次管理，字段对照表需迁移前确认。</li>

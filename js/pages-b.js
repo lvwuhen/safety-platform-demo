@@ -163,7 +163,7 @@ addPage({
   rowActions: [{ key: 'detail', label: '办理' }, { key: 'edit', label: '编辑' }],
   detailView: 'approval',
   spec: {
-    overview: ['流程在集团一体化审批流引擎上配置，节点、审核人与时限可调；本平台只做单据与业务校验。',
+    overview: ['流程在集团一体化审批流引擎上配置，节点与审核人可调；现网流程人员配置仅支持“选择人员”，不含节点时限；如需限期办结需另行提出需求。本平台只做单据与业务校验。',
       '有限空间作业：申请 → 审核 → 审批 → 准入（安全条件确认 + 气体检测）→ 作业中（中断/继续）→ 归档。',
       '没有审批不能作业：未审批通过的单据无法进入准入环节。'],
     states: [
@@ -179,7 +179,7 @@ addPage({
       ['作业中', '作业结束', '已归档', '现场负责人', '上传收工确认与照片']
     ],
     rules: ['气体检测支持多点检测，任一点超限不可进入准入。', '作业中断超过 2 小时须重新检测气体方可继续。'],
-    edges: [['审批人未配置', '阻断提交并提示联系管理员'], ['超时', '节点超时按提醒规则催办；超 48 小时升级']]
+    edges: [['审批人未配置', '阻断提交并提示联系管理员'], ['长时间未处理', '按消息提醒规则推送催办；现网无节点时限配置，不做超时升级']]
   }
 });
 
@@ -203,17 +203,20 @@ addPage({
 
 addPage({
   id: 'approval-config', name: '流程配置', group: 'g-flow', entity: 'processPerson', itemName: '流程节点', codePrefix: 'LC',
-  desc: '配置安全域审批流程的节点、处理角色、指定人员与节点时限（复用一体化审批流引擎），并作为流程人员配置的唯一入口。',
-  columns: ['ppCode', 'flowName', 'nodeName', 'roleName', 'personName', 'timeoutHours', 'status'],
-  filters: [{ k: 'flowName', label: '流程', type: 'text', ph: '有限空间作业审批…' }, { k: 'status', label: '状态', enum: 'enabled', type: 'select' }],
+  desc: '配置安全域审批流程的流程类型、人员类型、组织机构、项目/经营所与选择人员（复用一体化审批流引擎的流程定义），并作为流程人员配置的唯一入口。',
+  columns: ['ppCode', 'flowName', 'nodeName', 'roleName', 'personName', 'projectCode', 'orgScope', 'status'],
+  filters: [{ k: 'flowName', label: '流程', type: 'text', ph: '有限空间作业审批…' },
+    { k: 'orgScope', label: '组织机构', type: 'org' },
+    { k: 'projectCode', label: '项目/经营所', type: 'project' },
+    { k: 'status', label: '状态', enum: 'enabled', type: 'select' }],
   actions: [{ key: 'create', label: '新增节点配置', primary: true }],
   rowActions: [{ key: 'edit', label: '编辑' }, { key: 'toggle', label: '停用/启用' }],
   spec: {
-    overview: ['流程节点、处理角色、时限在引擎侧为“配置数据”，业务页只读使用；修改后新发起单据生效，在办单据沿用旧配置。',
+    overview: ['流程节点、处理角色、选择人员在引擎侧为“配置数据”，业务页只读使用；修改后新发起单据生效，在办单据沿用旧配置。现网流程配置仅支持选择人员，无节点时限。',
       '指定人员为空表示按角色收件（角色内任一人可办）；多人按“或签”处理（会签需在引擎侧另行配置）。'],
-    rules: ['节点时限（小时）用于超时催办与升级，不允许为 0。', '同一流程节点不可重复配置同一角色。'],
+    rules: ['配置维度 = 流程类型 + 人员类型 + 组织机构 + 项目/经营所 + 选择人员（现网口径）；**不含节点时限**——现网流程配置仅支持选择人员，如需限期办结需另行提出需求。', '同一流程节点不可重复配置同一角色。'],
     edges: [['无处理人', '运行时不匹配到人则阻断流转并记异常日志，同时通知系统管理员']],
-    apis: [['WF 一体化审批流引擎', '节点、审核人、时限配置与实例流转；本平台只存映射与业务单据']]
+    apis: [['WF 一体化审批流引擎', '流程定义、审核人配置与实例流转；本平台只存映射与业务单据']]
   }
 });
 
