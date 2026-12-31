@@ -62,16 +62,8 @@
     const acts = (page.actions || []).map((a, i) =>
       `<button class="btn ${a.primary ? 'primary' : ''}" data-act="${a.key}">${UI.esc(a.label)}${UI.spStatic('A' + String(i + 4).padStart(2, '0'))}</button>`).join('');
     const tabs = page.tabs ? `<div class="tabs">${page.tabs.map(t => {
-      const c = STORE.count(page.entity, r => {
-        if (page.predicate && !page.predicate(r)) return false;
-        if (!t.filter) return true;
-        return Object.keys(t.filter).every(k => {
-          const v = t.filter[k];
-          if (v === '' || v == null || v === '全部') return true;
-          if (Array.isArray(v)) return !v.length || v.includes(r[k]);
-          return String(r[k] == null ? '' : r[k]).indexOf(v) >= 0;
-        });
-      });
+      /* 徽标计数与表格同源：直接复用 queryPage 的过滤口径（含所有筛选维度，不只 status） */
+      const c = queryPage(page, Object.assign({}, st, { tab: t.k, page: 1 })).total;
       return `<div class="tab ${st.tab === t.k ? 'on' : ''}" data-tab="${t.k}">${UI.esc(t.label)}<span class="cnt">${c}</span></div>`;
     }).join('')}</div>` : '';
     const kpis = page.kpis ? `<div class="grid g-4" style="margin-bottom:14px">${page.kpis().map(k =>
