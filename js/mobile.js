@@ -157,7 +157,8 @@
   /* --------- 机构安全概况（现网首页首个入口） --------- */
   function orgSurveyView() {
     const role = APP.role();
-    const projs = PROJECTS.filter(p => VIEWS.scopeOf(role).level === '集团级' || p.org === role.org);
+    const scope = VIEWS.scopeOf(role);
+    const projs = PROJECTS.filter(p => VIEWS.inScope({ orgCode: p.org, projectCode: p.code, area: p.area }, scope));
     const rows = projs.map(p => {
       const hz = STORE.all('hazardSource').filter(h => h.projectCode === p.code).length;
       const ins = STORE.all('inspection').filter(h => h.projectCode === p.code);
