@@ -33,7 +33,7 @@
     // 待办角标
     const badge = nav.querySelector('[data-badge="todo"]');
     if (badge) {
-      const n = STORE.count('inspection', r => ['待审批', '待整改', '整改审核', '待复核'].includes(r.status)) + STORE.count('deployTask', r => r.status === '进行中');
+      const n = STORE.count('inspection', r => ['待审批', '待整改', '待整改审核', '待复核'].includes(r.status)) + STORE.count('deployTask', r => r.status === '进行中');
       badge.textContent = Math.min(99, n);
     }
     const active = nav.querySelector('.nav-item.active');

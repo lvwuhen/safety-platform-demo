@@ -42,6 +42,7 @@
 .mini-cell .ct span{font-size:11px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-cell .cr{font-size:11px;color:var(--muted);text-align:right}
 .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 4px}
+.mini-group-t{font-size:11.5px;color:var(--muted);padding:8px 12px 0;letter-spacing:.3px}
 .mini-grid .g{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;cursor:pointer;border-radius:10px}
 .mini-grid .g:active{background:var(--primary-tint)}
 .mini-grid .g .gi{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;

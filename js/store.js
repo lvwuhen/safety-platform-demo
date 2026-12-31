@@ -130,7 +130,7 @@
       matters.forEach((m, j) => {
         rows.push({
           ruleCode: 'GZ' + pad(rows.length + 1, 3), personLevel: c[0], gcType: c[1], matterType: m,
-          freq: pick(['每周', '每月', '每季']), requireCount: 2 + ri(4), validDays: 1 + ri(3),
+          freq: pick(['每周重复', '每月重复', '每季重复']), requireCount: 2 + ri(4), validDays: 1 + ri(3),
           orgScope: i < 2 ? '集团本部' : '', effectDate: dateOf(-90), status: '启用'
         });
       });
@@ -222,12 +222,12 @@
 
   GEN.inspection = () => {
     const rows = [];
-    const statusPool = ['草稿', '待审批', '待整改', '待整改', '整改审核', '待复核', '已归档', '已归档', '已归档', '已归档', '已驳回'];
+    const statusPool = ['草稿', '待审批', '待整改', '待整改', '待整改审核', '待复核', '已归档', '已归档', '已归档', '正常', '审批驳回', '审核驳回'];
     for (let i = 0; i < 160; i++) {
       const org = pick(companyOrgs); const proj = pick(projectsOf(org));
       const status = statusPool[i % statusPool.length];
       const hz = ri(5);
-      const maxLevel = hz === 0 ? '—' : pick(['一般隐患', '一般隐患', '较大隐患', '重大隐患']);
+      const maxLevel = hz === 0 ? '—' : pick(['一般安全隐患', '一般安全隐患', '较大安全隐患', '重大安全隐患']);
       rows.push({
         checkCode: 'JC' + org + dateOf(-ri(35)).replace(/-/g, '') + pad(i + 1, 3),
         title: pick(['施工现场月度安全检查', '节前安全生产检查', '危险作业专项检查', '消防安全专项排查', '有限空间作业检查', '临时用电专项检查']) + '（第' + (1 + ri(6)) + '次）',
@@ -240,7 +240,7 @@
         maxLevel: hz === 0 ? '—' : maxLevel,
         punish: i % 8 === 0 ? '是' : '否',
         deadline: dateOf(-ri(35) + 7),
-        status: status,
+        status: hz === 0 ? '正常' : status,
         aiSuggestion: i % 5 === 0 ? '建议：对临边防护缺失处加装定型化护栏，并在 3 日内完成二次验收（AI建议，仅供参考）。' : '',
         tags: i % 4 === 0 ? ['重点部位'] : (i % 3 === 0 ? ['季节检查'] : []),
         createdAt: dtOf(-ri(35), 9, 40)
@@ -254,11 +254,11 @@
     const checks = GEN_inspection_cache();
     checks.forEach((c, ci) => {
       for (let k = 0; k < c.hazardCount; k++) {
-        const st = c.status === '已归档' ? '已归档' : c.status === '已驳回' ? '待整改' : c.status;
+        const st = c.status === '已归档' ? '已归档' : (c.status === '审批驳回' || c.status === '审核驳回') ? '待整改' : c.status;
         rows.push({
           hazardCode: c.checkCode.slice(-3) + '-' + (k + 1),
           checkCode: c.checkCode,
-          hazardLevel: k === 0 ? c.maxLevel : pick(['一般隐患', '一般隐患', '较大隐患']),
+          hazardLevel: k === 0 ? c.maxLevel : pick(['一般安全隐患', '一般安全隐患', '较大安全隐患']),
           description: pick([
             '三层临边防护栏杆缺失 3 处，未挂设安全网。',
             '配电箱未上锁，箱内一闸多机，未张贴责任人标识。',
@@ -287,7 +287,7 @@
         name: proj.name + pick(['夜间巡更', '日常巡检', '汛期巡查', '重点部位巡更']),
         orgCode: org, projectCode: proj.code, executor: nameOf(),
         period: dateOf(-20) + ' ~ ' + dateOf(10 + ri(40)),
-        freq: pick(['每日', '每日', '每周']), timesPerDay: 1 + ri(3),
+        freq: pick(['每日重复', '每日重复', '每周重复']), timesPerDay: 1 + ri(3),
         durationMin: pick([15, 20, 30, 45]),
         hazardSources: pick(['配电房、有限空间、材料堆场', '临边洞口、塔吊、加工区', '围墙、水体边坡、看护房']),
         auditUser: nameOf(),
@@ -594,7 +594,7 @@
         msgCode: 'MSG' + pad(i + 1, 4),
         title: s[0] + '（' + (1 + ri(9)) + '条）',
         msgType: pick(enumOf('msgType').map(x => x[0])),
-        channel: pick(['系统消息', '系统消息', '系统消息+短信']),
+        channel: pick(['站内消息', '站内消息', '站内消息+短信']),
         receiver: pick(['陈立群', '吴敏', '黄伟', '许文强', '陈志远']),
         bizType: s[1], bizCode: (s[1] === '特种设备' ? 'TZ' : s[1] === '安全履职' ? 'LZ' : 'JC') + pad(1 + ri(48), 3),
         content: '您有一条待处理事项，请于期限内完成办理，逾期将升级至直接上级。',
@@ -606,22 +606,22 @@
   };
 
   GEN.msgTemplate = () => [
-    ['特种设备检验到期提醒', '系统消息+短信', '特种设备', '您负责的【${project}】${eqName}（${eqNo}）将于 ${date} 到期检验，请提前安排。'],
-    ['应履职未履职提醒', '系统消息+短信', '安全履职', '${name}，您本月已有 ${days} 天未履职，应履职 ${must} 次，请尽快完成。'],
-    ['隐患超期预警', '系统消息+短信', '隐患排查治理', '检查单 ${checkCode} 整改期限 ${deadline} 已超期 ${over} 天，请立即整改。'],
-    ['审批待办提醒', '系统消息', '审批流', '您有 1 条${orderType}待${node}，单号 ${orderCode}，请及时处理。'],
-    ['督办通知', '系统消息+短信', '工作部署', '集团安办督办：${title}，请于 ${deadline} 前反馈。'],
-    ['巡更任务提醒', '系统消息', '安全巡更', '您今日有 ${count} 个巡更任务待执行，要求时长 ${minutes} 分钟。'],
-    ['相关方到期提醒', '系统消息', '相关方管理', '相关方【${party}】作业许可将于 ${date} 到期，请确认是否续期。']
+    ['特种设备检验到期提醒', '站内消息+短信', '特种设备', '您负责的【${project}】${eqName}（${eqNo}）将于 ${date} 到期检验，请提前安排。'],
+    ['应履职未履职提醒', '站内消息+短信', '安全履职', '${name}，您本月已有 ${days} 天未履职，应履职 ${must} 次，请尽快完成。'],
+    ['隐患超期预警', '站内消息+短信', '隐患排查治理', '检查单 ${checkCode} 整改期限 ${deadline} 已超期 ${over} 天，请立即整改。'],
+    ['审批待办提醒', '站内消息', '审批流', '您有 1 条${orderType}待${node}，单号 ${orderCode}，请及时处理。'],
+    ['督办通知', '站内消息+短信', '工作部署', '集团安办督办：${title}，请于 ${deadline} 前反馈。'],
+    ['巡更任务提醒', '站内消息', '安全巡更', '您今日有 ${count} 个巡更任务待执行，要求时长 ${minutes} 分钟。'],
+    ['相关方到期提醒', '站内消息', '相关方管理', '相关方【${party}】作业许可将于 ${date} 到期，请确认是否续期。']
   ].map((x, i) => ({ tplCode: 'MB' + pad(i + 1, 2), tplName: x[0], channel: x[1], bizScene: x[2], content: x[3], vars: x[3].match(/\$\{[a-zA-Z]+\}/g) ? x[3].match(/\$\{[a-zA-Z]+\}/g).join('、') : '—', status: '启用' }));
 
   GEN.remindRule = () => [
-    ['特种设备检验到期提醒', '特种设备检验到期', 30, '每日', '08:30', '本人、机构安全管理员', '系统消息+短信'],
-    ['应履职未履职提醒', '应履职未履职', 0, '每月', '20日 09:00', '本人、直接上级', '系统消息+短信'],
-    ['隐患整改超期预警', '隐患超期未整改', 1, '每日', '09:00', '整改责任人、发起人、机构安全管理员', '系统消息+短信'],
-    ['巡更任务待办提醒', '巡更待办', 0, '每日', '18:00', '本人', '系统消息'],
-    ['审批节点超时催办', '审批超时', 0, '每日', '10:00', '当前节点处理人', '系统消息'],
-    ['超龄人员提醒', '一线人员超龄', 0, '每月', '每月1日 09:00', '机构安全管理员', '系统消息']
+    ['特种设备检验到期提醒', '特种设备检验到期', 30, '每日', '08:30', '本人、机构安全管理员', '站内消息+短信'],
+    ['应履职未履职提醒', '应履职未履职', 0, '每月', '20日 09:00', '本人、直接上级', '站内消息+短信'],
+    ['隐患整改超期预警', '隐患超期未整改', 1, '每日', '09:00', '整改责任人、发起人、机构安全管理员', '站内消息+短信'],
+    ['巡更任务待办提醒', '巡更待办', 0, '每日', '18:00', '本人', '站内消息'],
+    ['审批节点超时催办', '审批超时', 0, '每日', '10:00', '当前节点处理人', '站内消息'],
+    ['超龄人员提醒', '一线人员超龄', 0, '每月', '每月1日 09:00', '机构安全管理员', '站内消息']
   ].map((x, i) => ({ ruleCode: 'TX' + pad(i + 1, 2), ruleName: x[0], bizScene: x[1], advanceDays: x[2], cycle: x[3], sendTime: x[4], receivers: x[5], channel: x[6], status: '启用' }));
 
   GEN.personCategory = () => [
@@ -782,6 +782,195 @@
     tagCode: 'TAG' + pad(i + 1, 2), tagName: t, color: i % 2 ? '有效' : '无效', owner: '本人', useCount: ri(40)
   }));
 
+  /* ---------- 现网核对后补充：施工安全日志 / 创城检查 / 人员信用 / 危险源监测 / 教育培训 / 系统配置 ---------- */
+  GEN.safetyLog = () => {
+    const rows = [];
+    for (let i = 0; i < 72; i++) {
+      const org = pick(companyOrgs); const proj = pick(projectsOf(org));
+      rows.push({
+        logCode: 'RZ' + org + pad(i + 1, 4),
+        logTitle: proj.name + ' 施工安全日志（' + dateOf(-ri(30)) + '）',
+        orgCode: org, projectCode: proj.code, personName: nameOf(), personPost: pick(['项目安全员', '施工员', '项目负责人', '安全总监']),
+        logDate: dateOf(-ri(30)),
+        workContent: pick(['3#楼 5 层剪力墙钢筋绑扎、模板支设；塔吊 2 台正常作业。', '地下室顶板防水施工，材料吊装 6 车次。', '室外管网开挖（深 2.4m），采用放坡开挖并设临边防护。', '外墙涂料施工，吊篮 4 台验收合格后使用。']),
+        riskControl: pick(['临边防护、洞口盖板、临时用电箱全部检查合格。', '动火作业已审批，看火人在岗，灭火器 2 只配置到位。', '基坑监测数据正常，边坡无裂缝。', '有限空间作业前气体检测合格，监护人全程在岗。']),
+        problems: i % 4 === 0 ? '三层东侧临边防护缺失 3 处；1 名作业人员未系安全带。' : '',
+        measures: i % 4 === 0 ? '现场立即补齐防护并交底，当日复查合格；已转隐患检查单。' : '无',
+        photos: i % 3 === 0 ? '3 张' : '0 张',
+        status: pick(['已提交', '已提交', '已审阅', '已审阅', '草稿', '已退回']),
+        createdAt: dtOf(-ri(30), 17, 30)
+      });
+    }
+    return rows;
+  };
+
+  GEN.civCheck = () => {
+    const rows = [];
+    const stPool = ['正常', '待审批', '待整改', '待整改审核', '待复核', '已归档', '审批驳回', '审核驳回'];
+    for (let i = 0; i < 48; i++) {
+      const org = pick(companyOrgs); const proj = pick(projectsOf(org));
+      const abnormal = i % 3 !== 0;
+      const st = abnormal ? stPool[i % stPool.length] : '正常';
+      rows.push({
+        civCode: 'CC' + org + pad(i + 1, 4),
+        title: pick(['创文明城市实地检查', '创城点位专项排查', '文明施工与环境卫生检查', '创城迎检自查']) + '（' + dateOf(-ri(40)) + '）',
+        orgCode: org, projectCode: proj.code,
+        unit: pick(['项目部', '物业服务处', '养护班组', '第三方施工单位']),
+        unitLeader: nameOf(),
+        matterType: '隐患排查治理',
+        checkDate: dtOf(-ri(40), 9, 20),
+        location: proj.name + '·' + pick(['东门', '主楼 1F', '围挡外侧', '材料堆场']),
+        checker: nameOf(), checkStatus: abnormal ? '存在隐患' : '正常',
+        problemCount: abnormal ? 1 + ri(3) : 0,
+        problems: abnormal ? pick(['围挡公益广告破损 2 处；材料堆放占用盲道。', '生活区垃圾未分类，垃圾桶破损。', '施工便道积尘，未落实洒水降尘。']) : '',
+        flowStatus: st,
+        overdue: abnormal && i % 7 === 0 ? '是' : '否',
+        advice: abnormal ? '限期 3 日内整改并上传整改照片，创城审核人复核。' : '现场符合要求，无需整改。',
+        reviewer: nameOf(), ccUsers: nameOf(),
+        deadline: dateOf(-ri(40) + 7)
+      });
+    }
+    return rows;
+  };
+
+  GEN.creditRecord = () => {
+    const rows = [];
+    const P = GEN_people_cache();
+    for (let i = 0; i < 32; i++) {
+      const p = pick(P);
+      const score = 1 + ri(12);
+      rows.push({
+        creditCode: 'XY' + pad(i + 1, 4),
+        personName: p.name, personIdcard: p.idcard, orgCode: p.orgCode,
+        projectCode: (p.projects && p.projects[0]) || '',
+        scene: pick(['未按规定佩戴安全帽', '擅自拆除临边防护', '未参加班前安全教育', '违规动火作业', '酒后进入施工现场', '擅自使用非标配电箱']),
+        score, level: score <= 3 ? '轻微' : score <= 6 ? '一般' : '严重',
+        occurDate: dateOf(-ri(60)),
+        status: pick(['待审核', '待审批', '审批通过', '已归档', '审核驳回', '审批驳回']),
+        approveTime: i % 3 === 0 ? dtOf(-ri(20), 15, 10) : '',
+        remark: i % 4 === 0 ? '累计扣分达 12 分，转离场处理流程' : ''
+      });
+    }
+    return rows;
+  };
+
+  GEN.monitorDevice = () => {
+    const rows = [];
+    for (let i = 0; i < 20; i++) {
+      const org = pick(companyOrgs); const proj = pick(projectsOf(org));
+      const type = pick(enumOf('monitorType').map(x => x[0]));
+      rows.push({
+        monitorCode: 'JK' + pad(i + 1, 3),
+        monitorName: proj.name + '·' + type,
+        projectCode: proj.code,
+        hazardName: pick(['深基坑（A3-1）', '高支模体系', '塔式起重机', '有限空间（污水井）', '配电房']),
+        monitorType: type, pitType: type === '基坑监测' ? pick(['放坡开挖', '排桩支护', '土钉墙']) : '',
+        deviceNo: 'DEV-' + pad(2000 + i, 4),
+        installSite: pick(['基坑东侧', '3#楼 3F', '塔吊标准节', '污水井口', '总配电房']),
+        pushUsers: nameOf() + '、' + nameOf(),
+        pushMode: pick(['站内消息', '站内消息+短信']),
+        alarmInterval: pick([5, 10, 15, 30, 60]),
+        enabled: i % 9 === 0 ? '停用' : '启用',
+        remark: i % 5 === 0 ? '接入集团监测平台，数据 5 分钟一次' : ''
+      });
+    }
+    return rows;
+  };
+
+  GEN.monitorParam = () => {
+    const rows = [];
+    const devs = GEN.monitorDevice();
+    const params = [['水平位移', 'mm', 30, 40], ['竖向位移', 'mm', 20, 30], ['支撑轴力', 'kN', 800, 1000], ['地下水位', 'm', 2, 3], ['气体浓度', '%LEL', 10, 20], ['风速', 'm/s', 10.8, 13.8]];
+    devs.forEach((d, di) => {
+      const n = 1 + (di % 3);
+      for (let k = 0; k < n; k++) {
+        const p = params[(di + k) % params.length];
+        rows.push({
+          paramCode: 'CS' + pad(rows.length + 1, 4),
+          monitorName: d.monitorName, paramName: p[0], unit: p[1],
+          warnUp: p[2], warnDown: 0, alarmUp: p[3],
+          alarmLevel: pick(['一级', '二级', '二级', '三级']),
+          freqMin: pick([5, 10, 15, 30]), enabled: '启用'
+        });
+      }
+    });
+    return rows;
+  };
+
+  GEN.monitorAlarm = () => Array.from({ length: 42 }, (_, i) => {
+    const d = pick(GEN.monitorDevice());
+    const th = pick([30, 40, 800, 1000, 10, 20]);
+    const val = th + 1 + ri(20);
+    return {
+      alarmCode: 'AL' + pad(i + 1, 4),
+      monitorName: d.monitorName, projectCode: d.projectCode, monitorType: d.monitorType,
+      level: pick(['一级', '二级', '二级', '三级', '三级']),
+      alarmValue: val, threshold: th, alarmTime: dtOf(-ri(10), ri(24), ri(60)),
+      status: pick(['未处理', '未处理', '处理中', '已处理', '已处理', '已忽略']),
+      handler: i % 3 === 0 ? '' : nameOf(),
+      handleTime: i % 3 === 0 ? '' : dtOf(-ri(5), 14, 20),
+      handleOpinion: i % 3 === 0 ? '' : pick(['已现场复核，数据受施工扰动影响，已复测恢复正常。', '已停止相关作业并加固，监测数据回落至阈值内。', '误报：传感器漂移，已校准并更换。'])
+    };
+  });
+
+  GEN.eduMaterial = () => Array.from({ length: 28 }, (_, i) => ({
+    eduCode: 'JY' + pad(i + 1, 3),
+    title: pick(['有限空间作业安全要点', '高处作业防护标准化做法', '动火作业审批与看火人职责', '汛期施工安全注意事项', '新员工三级安全教育课件', '创城期间文明施工要求']),
+    category: pick(['安全教育', '安全教育', '新闻']),
+    tags: pick(['安全交底', '培训资料', '制度文件', '应急演练']),
+    cover: '封面 ' + (i + 1),
+    content: '内容详情：包含作业前准备、过程管控、应急处置三部分，附典型事故案例与检查清单。',
+    views: 30 + ri(900), sort: 1 + i, status: pick(['已发布', '已发布', '已发布', '草稿', '已下架']),
+    author: nameOf(), createdAt: dtOf(-ri(60), 10, 0)
+  }));
+
+  GEN.trainRecord = () => {
+    const rows = [];
+    for (let i = 0; i < 36; i++) {
+      const org = pick(companyOrgs); const proj = pick(projectsOf(org));
+      const status = pick(['已完成', '已完成', '进行中', '待开始', '缺席']);
+      rows.push({
+        trainCode: 'PX' + pad(i + 1, 4),
+        topic: pick(['高处作业安全培训', '有限空间应急演练', '新进场人员三级教育', '动火作业专项培训', '汛期防汛应急演练', '安全技术交底']),
+        trainType: pick(enumOf('trainType').map(x => x[0])),
+        orgCode: org, projectCode: proj.code, trainer: nameOf(),
+        trainDate: dateOf(-ri(60)), hours: pick([0.5, 1, 1.5, 2, 4]),
+        trainees: 5 + ri(60),
+        score: status === '已完成' ? 60 + ri(40) : 0,
+        status, photos: status === '已完成' ? '2 张' : '0 张'
+      });
+    }
+    return rows;
+  };
+
+  GEN.identityDef = () => [
+    ['主要负责人', '四类人员', '是'], ['分管安全负责人', '四类人员', '是'], ['安全管理人员', '四类人员', '是'],
+    ['项目负责人', '四类人员', '是'], ['专职安全员', '四类人员', '是'], ['特种作业人员', '一线人员', '否'],
+    ['一般作业人员', '一线人员', '否'], ['班组长', '一线人员', '是']
+  ].map((x, i) => ({
+    identityCode: 'SF' + pad(i + 1, 2), identityName: x[0], personType: x[1], needDuty: x[2],
+    sort: i + 1, status: '启用', remark: x[2] === '是' ? '须在履职配置中配规则' : ''
+  }));
+
+  GEN.pdaVersion = () => [
+    ['2.4.0', 'PDA 安全巡检（安卓）', '已发布', '新增隐患拍照 OCR 与离线暂存'], ['2.3.2', 'PDA 安全巡检（安卓）', '已发布', '修复巡更计时异常'],
+    ['2.3.0', 'PDA 安全巡检（安卓）', '已下架', '接入有限空间作业准入'], ['1.9.5', '小程序端', '已发布', '新增人员信用查询'],
+    ['1.9.0', '小程序端', '已发布', '首页驾驶舱改版'], ['2.5.0', 'PDA 安全巡检（安卓）', '草稿', '计划支持蓝牙气体检测仪直连']
+  ].map((x, i) => ({
+    versionCode: 'PDA' + pad(i + 1, 3), versionNo: x[0], versionName: x[1], terminal: x[0].indexOf('1.') === 0 ? '否' : '是',
+    size: (12 + i * 1.6).toFixed(1) + ' MB', changelog: x[3], publishTime: dtOf(-(10 + i * 20), 10, 0),
+    downloads: 120 + ri(900), status: x[2], url: 'https://example.com/pda/' + x[0] + '.apk'
+  }));
+
+  GEN.kbCategory = () => [
+    ['制度文件', '安全生产管理制度'], ['制度文件', '操作规程'], ['应急预案', '综合应急预案'], ['应急预案', '专项应急预案'],
+    ['培训资料', '安全教育培训课件'], ['培训视频', '事故警示教育片'], ['操作指引', '系统操作手册'], ['操作指引', '移动端使用指引']
+  ].map((x, i) => ({
+    catCode: 'KC' + pad(i + 1, 3), catName: x[1], parentName: x[0], kbType: x[0],
+    sort: i + 1, kbCount: 3 + ri(30), status: i === 7 ? '停用' : '启用', remark: ''
+  }));
+
+
   /* ---------- 生成依赖缓存（避免重复生成） ---------- */
   const cache = {};
   function GEN_people_cache() { if (!cache.people) cache.people = GEN.personnel(); return cache.people; }
@@ -793,7 +982,9 @@
     'patrolDeploy', 'patrolTask', 'deployTask', 'party', 'emergencySite', 'emergencyForce', 'emergencyDevice', 'emergencyGoods',
     'smallProject', 'equipment', 'incident', 'knowledge', 'news', 'manual', 'approvalOrder', 'message', 'msgTemplate', 'remindRule',
     'personCategory', 'hazardCategory', 'externalOrg', 'jobType', 'processPerson', 'dataPerm',
-    'loginLog', 'opLog', 'errLog', 'dataChangeLog', 'integrationSource', 'stagingRecord', 'migrationBatch', 'aiTask', 'tag'];
+    'loginLog', 'opLog', 'errLog', 'dataChangeLog', 'integrationSource', 'stagingRecord', 'migrationBatch', 'aiTask', 'tag',
+    'safetyLog', 'civCheck', 'creditRecord', 'monitorDevice', 'monitorParam', 'monitorAlarm',
+    'eduMaterial', 'trainRecord', 'identityDef', 'pdaVersion', 'kbCategory'];
 
   const STORE = {
     data: {},
@@ -819,14 +1010,14 @@
         const raw = localStorage.getItem(LS_KEY);
         if (!raw) return null;
         const o = JSON.parse(raw);
-        if (!o.__v || o.__v !== 3) return null;
+        if (!o.__v || o.__v !== 4) return null;
         delete o.__v;
         return o;
       } catch (e) { return null; }
     },
     persist() {
       try {
-        const o = Object.assign({}, this.data, { __v: 3 });
+        const o = Object.assign({}, this.data, { __v: 4 });
         localStorage.setItem(LS_KEY, JSON.stringify(o));
       } catch (e) { /* 超限时退化为内存模式，不影响演示 */ }
     },

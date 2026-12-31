@@ -40,7 +40,7 @@
     const rectSeries = months.map((m, i) => 26 + ((i * 13) % 24));
     const orgBars = Object.keys(STORE.groupCount('inspection', 'orgCode')).map(k => ({ label: orgName(k), value: STORE.count('inspection', r => r.orgCode === k) }));
     const four = STORE.groupCount('personnel', 'personLevel');
-    const hot = ins.filter(i => i.status !== '已归档' && (i.maxLevel === '重大隐患' || i.maxLevel === '较大隐患')).slice(0, 6);
+    const hot = ins.filter(i => i.status !== '已归档' && (i.maxLevel === '重大安全隐患' || i.maxLevel === '较大安全隐患')).slice(0, 6);
 
     el.innerHTML = `
       ${head(page, `<select class="select" data-org><option value="">全部机构（集团）</option>
@@ -168,7 +168,7 @@
   /* ==================== 检查单详情 / 闭环办理 ==================== */
   CUSTOM.inspectionDetail = function (page, row, refresh) {
     const nodes = ['检查上报', '检查审批', '整改反馈', '整改审核', '复核归档'];
-    const idx = { '草稿': 0, '待审批': 1, '已驳回': 1, '待整改': 2, '整改审核': 3, '待复核': 4, '已归档': 5 }[row.status] || 0;
+    const idx = { '草稿': 0, '待审批': 1, '审核驳回': 1, '审批驳回': 1, '待整改': 2, '已整改': 3, '待整改审核': 3, '待复核': 4, '已归档': 5, '正常': 5 }[row.status] || 0;
     const hz = STORE.all('inspectionHazard').filter(h => h.checkCode === row.checkCode);
     const meta = UI.fieldsOf(page.entity);
     const kv = meta.filter(f => f.opt.list !== 0 && !['aiSuggestion'].includes(f.key))
@@ -178,7 +178,7 @@
     if (row.status === '草稿') A('提交审批', 'submit', 'primary');
     if (row.status === '待审批') { A('驳回', 'reject'); A('审批通过', 'approve', 'primary'); }
     if (row.status === '待整改') { A('申请延期', 'delay'); A('提交整改反馈', 'rectify', 'primary'); }
-    if (row.status === '整改审核') A('审核通过', 'review', 'primary');
+    if (row.status === '已整改' || row.status === '待整改审核') A('审核通过', 'review', 'primary');
     if (row.status === '待复核') A('复核通过并归档', 'archive', 'primary');
 
     UI.modal({
@@ -203,7 +203,7 @@
           <div class="tl-item on"><div class="tl-top">检查上报 <span class="tl-meta">${t(row.createdAt)} · ${t(row.checker)}</span></div>
             <div class="tl-body">现场检查并提交，隐患 ${row.hazardCount} 条，最高等级 ${t(row.maxLevel)}。</div></div>
           ${idx >= 1 ? `<div class="tl-item on"><div class="tl-top">检查审批 <span class="tl-meta">${t(row.createdAt)} · 流程引擎</span></div>
-            <div class="tl-body">${row.status === '已驳回' ? '驳回：隐患描述不完整，请补充照片后重新提交。' : row.status === '待审批' ? '待审批人处理（节点时限 24 小时，超时自动催办）。' : '审批通过，转受检单位整改。'}</div></div>` : ''}
+            <div class="tl-body">${row.status === '审批驳回' ? '审批驳回：隐患描述不完整，请补充照片后重新提交。' : row.status === '审核驳回' ? '审核驳回：整改照片与隐患不对应，请重新反馈。' : row.status === '待审批' ? '待审批人处理（节点时限 24 小时，超时自动催办）。' : '审批通过，转受检单位整改。'}</div></div>` : ''}
           ${idx >= 2 ? `<div class="tl-item ${idx > 2 ? 'on' : ''}"><div class="tl-top">整改反馈 <span class="tl-meta">受检单位负责人</span></div>
             <div class="tl-body">${idx > 2 ? '已提交整改措施与整改后照片（2 张）。' : '待提交：需逐条反馈并上传整改后照片。'}</div></div>` : ''}
           ${idx >= 3 ? `<div class="tl-item ${idx > 3 ? 'on' : ''}"><div class="tl-top">整改审核 <span class="tl-meta">发起人</span></div>
@@ -218,8 +218,8 @@
           const map = {
             submit: ['待审批', '已提交审批，按最高隐患等级自动路由审批人'],
             approve: ['待整改', '审批通过，已通知受检单位整改（期限 ' + row.deadline + '）'],
-            reject: ['已驳回', '已驳回并退回检查人，可修改后重新提交'],
-            rectify: ['整改审核', '整改反馈已提交，转发起人审核'],
+            reject: ['审批驳回', '已驳回并退回检查人，可修改后重新提交'],
+            rectify: ['待整改审核', '整改反馈已提交，转发起人审核'],
             review: ['待复核', '审核通过，转复核'],
             archive: ['已归档', '复核通过并归档，闭环率已更新'],
             delay: [row.status, '延期申请已提交（单次 ≤7 天，累计 ≤2 次），审批通过后期限顺延'],
@@ -244,7 +244,7 @@
     const rows = STORE.all('approvalOrder').filter(r => r.orderType === '有限空间作业').slice(0, 8);
     const cur = rows[0] || {};
     const nodes = ['提交申请', '安全管理员审核', '项目负责人审批', '现场准入确认', '作业中', '归档'];
-    const idxMap = { '草稿': 0, '待审核': 1, '待审批': 2, '待准入': 3, '作业中': 4, '已中断': 4, '已归档': 6, '已驳回': 1 };
+    const idxMap = { '草稿': 0, '待审核': 1, '审核驳回': 1, '待审批': 2, '审批驳回': 2, '已通过': 3, '待准入': 3, '作业中': 4, '已中断': 4, '已归档': 5 };
     el.innerHTML = `${head(page, '<button class="btn primary" data-act="new">新建作业申请</button>')}
       <div class="notice warn"><b>没有审批不能作业。</b>准入环节须完成 6 项安全条件确认与多点气体检测（O₂ 19.5%~23.5%、CO ≤30ppm、H₂S ≤10ppm、LEL ≤10%），任一项超限禁止开始作业。</div>
       <div class="grid g-3" style="align-items:start">
@@ -592,6 +592,84 @@
         </ul></div></div>`;
     bindSpec(el, page);
     el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { st.mod = b.dataset.mod; CUSTOM.coverage(el, ctx); });
+  };
+
+  /* ==================== 重大危险源实时监测（现网：危险源管理—实时监测） ==================== */
+  CUSTOM.monitorBoard = function (el, ctx) {
+    const { page } = ctx;
+    const st = ctx.state;
+    st.proj = st.proj || '';
+    const devs = STORE.all('monitorDevice');
+    const alarms = STORE.all('monitorAlarm');
+    const projs = Array.from(new Set(devs.map(d => d.projectCode)));
+    const list = devs.filter(d => !st.proj || d.projectCode === st.proj);
+    const alarmOf = (d) => alarms.find(a => a.monitorName === d.monitorName && a.status === '未处理');
+    const cards = list.map(d => {
+      const a = alarmOf(d);
+      const lvl = a ? a.level : '';
+      const cls = d.enabled === '停用' ? 'gray' : a ? (lvl === '一级' ? 'red' : lvl === '二级' ? 'gold' : 'orange') : 'green';
+      const txt = d.enabled === '停用' ? '离线' : a ? '报警' : '正常';
+      const val = a ? a.alarmValue + ' / ' + a.threshold : '—';
+      const trend = Array.from({ length: 6 }, (_, i) => 20 + ((d.monitorCode.charCodeAt(3) * (i + 3)) % 70));
+      return `<div class="card" style="padding:14px">
+        <div class="row" style="justify-content:space-between">
+          <b>${t(d.monitorName)}</b>
+          <span class="tag ${cls}">${txt}</span>
+        </div>
+        <div class="tiny muted" style="margin:6px 0 10px">${t(d.monitorType)} · ${t(d.hazardName)} · 采集间隔 ${d.alarmInterval} 分钟</div>
+        <div class="row" style="justify-content:space-between;align-items:flex-end">
+          <div><div class="tiny muted">当前值 / 阈值</div><div style="font-size:18px;font-weight:600">${t(val)}</div></div>
+          <div class="row" style="gap:2px;align-items:flex-end;height:34px">${trend.map(v => `<i style="display:block;width:7px;height:${v}%;background:var(--${cls === 'gray' ? 'neutral-line' : 'brand-blue'});border-radius:2px"></i>`).join('')}</div>
+        </div>
+        <div class="row" style="margin-top:10px;gap:6px">
+          <a class="btn sm" data-alarm="${t(d.monitorName)}">查看告警</a>
+          <span class="tiny muted">推送：${t(d.pushMode)}</span>
+        </div>
+      </div>`;
+    }).join('');
+    el.innerHTML = `${head(page, `<span class="tiny muted">数据每 5 分钟刷新 · 最近采集 ${new Date().toLocaleString('zh-CN')}</span>`)}
+      <div class="card" style="margin-bottom:14px"><div class="card-pad row">
+        <span class="tiny muted">项目/经营所</span>
+        <select class="input" style="width:240px" data-proj><option value="">全部</option>
+          ${projs.map(p => `<option value="${t(p)}" ${st.proj === p ? 'selected' : ''}>${t(projectName ? projectName(p) : p)}</option>`).join('')}</select>
+        <span class="tiny muted">监测点 ${list.length} 个 · 未处理告警 ${alarms.filter(a => a.status === '未处理').length} 条</span>
+      </div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">${cards || '<div class="card"><div class="empty"><div class="e-ico">◌</div><div class="e-txt">当前范围无监测点，请先在“重大危险源监测设备”新增</div></div></div>'}</div>`;
+    const sel = el.querySelector('[data-proj]');
+    if (sel) sel.onchange = () => { st.proj = sel.value; CUSTOM.monitorBoard(el, ctx); };
+    el.querySelectorAll('[data-alarm]').forEach(b => b.onclick = () => { location.hash = '#/monitor-alarm'; UI.toast('已跳转异常告警，可按监测名称筛选：' + b.dataset.alarm); });
+    bindSpec(el, page);
+  };
+
+  /* ==================== 视频播放（现网：安全履职管理 / 知识库 下“视频播放”） ==================== */
+  CUSTOM.videoPlayer = function (el, ctx) {
+    const { page } = ctx;
+    const st = ctx.state;
+    const vids = STORE.all('knowledge').filter(k => k.kbType === '培训视频' || k.kbType === '培训资料').slice(0, 10);
+    const cur = vids[st.vi || 0] || vids[0] || { name: '暂无视频', kbType: '—', duration: 0 };
+    el.innerHTML = `${head(page, '')}
+      <div style="display:grid;grid-template-columns:320px 1fr;gap:14px">
+        <div class="card"><div class="card-head"><div class="card-title">视频列表</div></div>
+          <div class="card-pad" style="padding:8px">
+            ${vids.length ? vids.map((v, i) => `<div class="row" data-vi="${i}" style="padding:9px 10px;border-radius:8px;cursor:pointer;background:${i === (st.vi || 0) ? 'var(--brand-blue-50)' : 'transparent'};margin-bottom:4px">
+              <div><div style="font-size:13px">${t(v.name || v.title)}</div><div class="tiny muted">${t(v.kbType)} · ${v.duration || 12} 分钟</div></div>
+            </div>`).join('') : '<div class="empty"><div class="e-ico">◌</div><div class="e-txt">暂无可播放视频，请先到知识库上传</div></div>'}
+          </div></div>
+        <div class="card"><div class="card-head"><div class="card-title">${t(cur.name || cur.title)}</div></div>
+          <div class="card-pad">
+            <div style="height:300px;border-radius:10px;background:linear-gradient(135deg,#1b2430,#33465c);display:grid;place-items:center;color:#cfe0f2">
+              <div style="text-align:center"><div style="font-size:34px">▶</div><div class="tiny" style="margin-top:8px">播放器占位（原型不含真实视频流）</div></div>
+            </div>
+            <div class="row" style="margin-top:12px;justify-content:space-between">
+              <span class="tiny muted">进度 42% · 每 15 秒上报一次，≥90% 记为学完</span>
+              <button class="btn sm primary" data-act="report">上报学习进度</button>
+            </div>
+          </div></div>
+      </div>`;
+    el.querySelectorAll('[data-vi]').forEach(d => d.onclick = () => { st.vi = Number(d.dataset.vi); CUSTOM.videoPlayer(el, ctx); });
+    const rp = el.querySelector('[data-act="report"]');
+    if (rp) rp.onclick = () => UI.toast('学习进度已上报（原型演示，真实环境写 video_progress 表）', 'ok');
+    bindSpec(el, page);
   };
 
   global.CUSTOM = CUSTOM;

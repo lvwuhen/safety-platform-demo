@@ -34,7 +34,7 @@
     const st = ctx.state; st.tab = st.tab || 'todo';
 
     const todoItems = [];
-    STORE.all('inspection').filter(r => ['待审批', '待整改', '整改审核', '待复核'].includes(r.status)).slice(0, 6).forEach(r => {
+    STORE.all('inspection').filter(r => ['待审批', '待整改', '待整改审核', '待复核'].includes(r.status)).slice(0, 6).forEach(r => {
       todoItems.push({ type: '隐患排查治理', code: r.checkCode, title: r.title, from: projectName(r.projectCode), due: r.deadline, status: r.status, enumKey: 'inspectionStatus', act: '去办理' });
     });
     STORE.all('deployTask').filter(r => r.status === '进行中').slice(0, 4).forEach(r => {

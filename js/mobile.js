@@ -7,21 +7,33 @@
   const CUSTOM = global.CUSTOM;
   const t = (x) => UI.esc(x);
 
+  /* 宫格入口与现网小程序「首页/安全管理」一一对齐（2026-12-31 核对，共 25 个入口，分 10 组） */
   const MINI_MODULES = [
-    { k: 'person', n: '人员管理', i: '人', entity: 'personnel', view: 'personnel' },
-    { k: 'hazard', n: '危险源管理', i: '⚠', entity: 'hazardSource' },
-    { k: 'inspection', n: '隐患排查治理', i: '✓', entity: 'inspection', create: 'inspectionNew' },
-    { k: 'patrol', n: '安全巡更', i: '◎', entity: 'patrolTask', create: 'patrolRun' },
-    { k: 'duty', n: '安全履职', i: '☰', entity: 'dutyRecord', create: 'dutyNew' },
-    { k: 'deploy', n: '工作部署', i: '⇄', entity: 'deployTask' },
-    { k: 'limited', n: '有限空间作业', i: '⊘', entity: 'approvalOrder' },
-    { k: 'party', n: '相关方管理', i: '联', entity: 'party' },
-    { k: 'emergency', n: '应急管理', i: '盾', entity: 'emergencySite' },
-    { k: 'small', n: '小散工程', i: '散', entity: 'smallProject' },
-    { k: 'equipment', n: '特种设备', i: '设', entity: 'equipment' },
-    { k: 'incident', n: '事故事件', i: '警', entity: 'incident' },
-    { k: 'knowledge', n: '安全知识库', i: '书', entity: 'knowledge', view: 'knowledge' },
-    { k: 'news', n: '新闻中心', i: '闻', entity: 'news', view: 'news' }
+    { k: 'orgSurvey', g: '', n: '机构安全概况', i: '况', entity: 'project', view: 'orgSurvey' },
+    { k: 'person', g: '人员管理', n: '四类人员', i: '人', entity: 'personnel', view: 'personnel' },
+    { k: 'frontline', g: '人员管理', n: '一线人员', i: '工', entity: 'personnel', filter: { personType: '一线人员' } },
+    { k: 'credit', g: '人员管理', n: '人员信用', i: '信', entity: 'creditRecord' },
+    { k: 'hazard', g: '风险分级管控及隐患排查治理', n: '危险源管理', i: '⚠', entity: 'hazardSource' },
+    { k: 'inspection', g: '风险分级管控及隐患排查治理', n: '隐患排查治理', i: '✓', entity: 'inspection', create: 'inspectionNew' },
+    { k: 'patrol', g: '风险分级管控及隐患排查治理', n: '安全巡更', i: '◎', entity: 'patrolTask', create: 'patrolRun' },
+    { k: 'dutyquery', g: '安全履职管理', n: '安全履职查询', i: '☰', entity: 'dutyRecord' },
+    { k: 'dutymine', g: '安全履职管理', n: '个人履职查询', i: '己', entity: 'dutyRecord', filter: { mine: 1 } },
+    { k: 'm1', g: '安全工作部署', n: '危险源监督管控', i: '控', entity: 'dutyRecord', create: 'dutyNew', matter: '危险源监督管控' },
+    { k: 'm2', g: '安全工作部署', n: '安全教育交底', i: '教', entity: 'dutyRecord', create: 'dutyNew', matter: '安全教育交底' },
+    { k: 'm3', g: '安全工作部署', n: '安全巡查调研', i: '巡', entity: 'dutyRecord', create: 'dutyNew', matter: '安全巡查调研' },
+    { k: 'm4', g: '安全工作部署', n: '安全传达部署', i: '达', entity: 'dutyRecord', create: 'dutyNew', matter: '安全传达部署' },
+    { k: 'm5', g: '安全工作部署', n: '安全标准建设', i: '标', entity: 'dutyRecord', create: 'dutyNew', matter: '安全标准建设' },
+    { k: 'm6', g: '安全工作部署', n: '安全检测验收', i: '验', entity: 'dutyRecord', create: 'dutyNew', matter: '安全检测验收' },
+    { k: 'm7', g: '安全工作部署', n: '安全审批', i: '批', entity: 'dutyRecord', create: 'dutyNew', matter: '安全审批' },
+    { k: 'equipment', g: '', n: '设备安全管理', i: '设', entity: 'equipment' },
+    { k: 'emergency', g: '', n: '应急管理', i: '盾', entity: 'emergencySite' },
+    { k: 'riskwork', g: '其他工作', n: '风险作业管理', i: '险', entity: 'approvalOrder' },
+    { k: 'limited', g: '其他工作', n: '有限空间作业', i: '⊘', entity: 'approvalOrder', filter: { orderType: '有限空间作业' } },
+    { k: 'party', g: '', n: '相关方管理', i: '联', entity: 'party' },
+    { k: 'site', g: '应急管理', n: '重点部位', i: '位', entity: 'emergencySite', filter: {} },
+    { k: 'force', g: '应急管理', n: '救援力量', i: '力', entity: 'emergencyForce' },
+    { k: 'edevice', g: '应急管理', n: '救援设备', i: '备', entity: 'emergencyDevice' },
+    { k: 'goods', g: '应急管理', n: '救援物资', i: '资', entity: 'emergencyGoods' }
   ];
 
   const M = { screen: 'home', stack: [], param: {}, tab: '待办', listTab: 0 };
@@ -90,11 +102,17 @@
 
   /* --------- 安全管理 --------- */
   function safety() {
-    return `<div class="mini-sec" style="margin-top:12px"><h4>安全管理 <span class="more">现场采集与查询</span></h4>
-        <div class="mini-grid">${MINI_MODULES.map(m => `<div class="g" data-mmod="${m.k}"><div class="gi">${m.i}</div><div class="gt">${m.n}</div></div>`).join('')}</div>
+    const groups = [];
+    MINI_MODULES.forEach(m => {
+      const g = m.g || '常用';
+      let o = groups.find(x => x.g === g); if (!o) { o = { g, list: [] }; groups.push(o); }
+      o.list.push(m);
+    });
+    return `<div class="mini-sec" style="margin-top:12px"><h4>安全管理 <span class="more">执行中的任务 ${STORE.count('deployTask', r => r.status === '进行中')} 个</span></h4>
+        ${groups.map(gr => `<div class="mini-group-t">${t(gr.g)}</div>
+          <div class="mini-grid">${gr.list.map(m => `<div class="g" data-mmod="${m.k}"><div class="gi">${m.i}</div><div class="gt">${m.n}</div></div>`).join('')}</div>`).join('')}
       </div>
       <div class="mini-list">
-        <div class="mini-cell" data-mgo="dutyquery"><div class="ci">☰</div><div class="ct"><b>安全履职查询</b><span>本机构履职情况与本人履职记录</span></div><div class="cr">›</div></div>
         <div class="mini-cell" data-mgo="dutynew"><div class="ci">✎</div><div class="ct"><b>履职事项登记</b><span>按事项类别登记日常履职</span></div><div class="cr">›</div></div>
         <div class="mini-cell" data-mgo="knowledge"><div class="ci">书</div><div class="ct"><b>安全知识库（学习中心）</b><span>制度、预案与培训资料</span></div><div class="cr">›</div></div>
       </div>`;
@@ -104,7 +122,7 @@
   function todo() {
     const tabs = ['待办', '已办', '办结', '抄送'];
     const items = [];
-    STORE.all('inspection').filter(r => ['待审批', '待整改', '整改审核', '待复核'].includes(r.status)).slice(0, 5).forEach(r =>
+    STORE.all('inspection').filter(r => ['待审批', '待整改', '待整改审核', '待复核'].includes(r.status)).slice(0, 5).forEach(r =>
       items.push({ tt: r.title, meta: r.checkCode + ' · ' + projectName(r.projectCode), st: r.status, en: 'inspectionStatus', go: 'inspection' }));
     STORE.all('deployTask').filter(r => r.status === '进行中').slice(0, 3).forEach(r =>
       items.push({ tt: r.title, meta: '工作部署 · ' + r.publisher, st: r.status, en: 'deployStatus', go: 'deploy' }));
@@ -136,16 +154,44 @@
       <div class="mini-note">一人多身份、多项目不用记多套账号：登录后仅加载与本机构、身份相关的菜单与数据。</div>`;
   }
 
+  /* --------- 机构安全概况（现网首页首个入口） --------- */
+  function orgSurveyView() {
+    const role = APP.role();
+    const projs = PROJECTS.filter(p => VIEWS.scopeOf(role).level === '集团级' || p.org === role.org);
+    const rows = projs.map(p => {
+      const hz = STORE.all('hazardSource').filter(h => h.projectCode === p.code).length;
+      const ins = STORE.all('inspection').filter(h => h.projectCode === p.code);
+      const closed = ins.filter(h => h.status === '已归档' || h.status === '正常').length;
+      return { p, hz, ins: ins.length, rate: ins.length ? Math.round(closed / ins.length * 100) : 100 };
+    });
+    return `<div class="mini-toolbar"><span class="chip on">本机构</span><span class="chip">按风险</span><span class="chip">按闭环率</span></div>
+      ${rows.map(r => `<div class="mini-card"><div class="top"><div class="tt">${t(r.p.name)}</div>
+        <span class="tag ${r.rate >= 80 ? 'green' : r.rate >= 50 ? 'gold' : 'red'}">闭环 ${r.rate}%</span></div>
+        <div class="meta">危险源 ${r.hz} 处 · 检查单 ${r.ins} 张 · ${t(r.p.type)}</div>
+        <div class="foot"><span class="tiny muted">${t(r.p.area)} · 负责人 ${t(r.p.manager)}</span></div></div>`).join('')}
+      <div class="mini-note">口径与 PC 驾驶舱一致：闭环率 =（已归档 + 正常）/ 检查单总数，按数据权限过滤。</div>`;
+  }
+
   /* --------- 通用业务列表（小程序） --------- */
   function listView(mod) {
     const entity = mod.entity;
-    const rows = STORE.all(entity).slice(0, 20);
+    if (mod.view === 'orgSurvey') return orgSurveyView();
+    let rows = STORE.all(entity).slice();
+    if (mod.filter) {
+      if (mod.filter.mine) { const role = APP.role(); rows = rows.filter(r => r.personName === role.user); }
+      Object.keys(mod.filter).forEach(k => { if (k !== 'mine') rows = rows.filter(r => r[k] === mod.filter[k]); });
+    }
+    rows = rows.slice(0, 20);
+    if (M.param.stFilter) rows = rows.filter(r => M.param.stFilter.includes(r.status));
     const meta = ENTITIES[entity];
     const f = meta.fields;
     const title = (r) => r.title || r.name || r.personName || r.part || r.checkCode || r.taskCode || r.projectName || r.eqCode || r.sourceCode || r.partyCode || r.spCode || r.incCode || r.dutyCode || r.goodsCode || r.siteCode || r.forceCode || r.deviceCode || r.orderCode || r.kbCode || r.newsCode || '—';
     const sub = (r) => [r.projectCode ? projectName(r.projectCode) : '', r.checkDate || r.dutyDate || r.occurTime || r.planTime || r.nextCheck || r.dateRange || r.period || '', r.status || r.eqStatus || ''].filter(Boolean).join(' · ');
     const statusField = f.find(x => ['status', 'eqStatus', 'incStatus', 'partyStatus', 'orderStatus', 'smallProjectStatus'].includes(x[0]));
     return `<div class="mini-toolbar"><span class="chip on">全部</span><span class="chip">本月</span><span class="chip">按项目</span>
+      ${mod.k === 'inspection' ? `${['待办', '已办', '办结'].map(x => `<span class="chip" data-mst="${x}">${x}</span>`).join('')}
+        <span class="chip">隐患等级</span><span class="chip">是否处罚</span><span class="chip">标签</span>
+        <span class="chip" data-mst="草稿箱">草稿箱</span>` : ''}
       <span class="chip" style="margin-left:auto;color:var(--primary);border-color:var(--primary-line)" data-mcreate="${mod.k}">＋ 新增</span></div>
       ${rows.map(r => `<div class="mini-card"><div class="top"><div class="tt">${t(title(r))}</div>
         ${statusField ? UI.enumTag(statusField[3] && statusField[3].enum || 'enabled', r[statusField[0]]) : ''}</div>
@@ -178,7 +224,7 @@
   function dutyNew() {
     return `<div class="mini-form">
       <div class="mini-fld"><label>事项类别 <span style="color:var(--danger)">*</span></label>
-        <select data-mf="matterType">${enumOf('matterType').map(x => `<option>${t(x[0])}</option>`).join('')}</select></div>
+        <select data-mf="matterType">${enumOf('matterType').map(x => `<option ${M.param.matter === x[0] ? 'selected' : ''}>${t(x[0])}</option>`).join('')}</select></div>
       <div class="mini-fld"><label>履职日期</label><div class="v">2026-12-31（自动带出）</div></div>
       <div class="mini-fld"><label>履职定位</label><div class="v tiny" style="color:var(--primary)">118.1032, 24.4821 · 已定位（不可修改）</div></div>
       <div class="mini-fld"><label>履职情况 <span style="color:var(--danger)">*</span></label><textarea data-mf="content" rows="3" placeholder="填写本次履职的具体内容">巡查危险源管控措施落实情况，防护完好。</textarea></div>
@@ -351,7 +397,13 @@
     el.querySelectorAll('[data-mnav]').forEach(b => b.onclick = () => { go(b.dataset.mnav); rerender(); });
     el.querySelectorAll('[data-mback]').forEach(b => b.onclick = () => { back(); rerender(); });
     el.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { M.tab = b.dataset.mtab; rerender(); });
-    el.querySelectorAll('[data-mmod]').forEach(b => b.onclick = () => { push('list', { k: b.dataset.mmod }); rerender(); });
+    el.querySelectorAll('[data-mmod]').forEach(b => b.onclick = () => { M.param.stFilter = null; push('list', { k: b.dataset.mmod }); rerender(); });
+    el.querySelectorAll('[data-mst]').forEach(b => b.onclick = () => {
+      const map = { '待办': ['待审批', '待整改', '待整改审核', '待复核'], '已办': ['已整改', '审核驳回', '审批驳回'], '办结': ['已归档', '正常'], '草稿箱': ['草稿'] };
+      M.param.stFilter = map[b.dataset.mst] || null;
+      rerender();
+      UI.toast('已按「' + b.dataset.mst + '」筛选');
+    });
     el.querySelectorAll('[data-mgo]').forEach(b => b.onclick = () => {
       const k = b.dataset.mgo;
       if (k === 'todo') { go('todo'); rerender(); return; }
@@ -371,7 +423,7 @@
     });
     el.querySelectorAll('[data-mcreate]').forEach(b => b.onclick = () => {
       const mod = MINI_MODULES.find(m => m.k === b.dataset.mcreate);
-      push('form', { kind: mod.create || 'inspectionNew' });
+      push('form', { kind: mod.create || 'inspectionNew', matter: mod.matter });
       rerender();
     });
     const plus = el.querySelector('[data-mplus]'); if (plus) plus.onclick = plusSheet;
