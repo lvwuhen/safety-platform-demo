@@ -1,0 +1,95 @@
+/* =========================================================================
+ * mobile.css —— 小程序端（手机容器内）样式，配色与 PC 端同一套品牌变量
+ * ========================================================================= */
+.mini{display:flex;flex-direction:column;height:100%;background:var(--bg);font-size:13px;color:var(--text)}
+.mini-status{height:34px;flex:0 0 34px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 4px;
+  font-size:11.5px;color:var(--text);font-weight:500}
+.mini-status .r{display:flex;gap:4px;align-items:center;font-size:10px}
+.mini-nav{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;position:relative;
+  background:#fff;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.mini-nav .back{position:absolute;left:12px;top:11px;font-size:16px;color:var(--sub);cursor:pointer}
+.mini-nav .caps{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.mini-nav .caps i{width:9px;height:9px;border-radius:50%;background:#D5DDE6;display:block}
+.mini-body{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:8px}
+.mini-body::-webkit-scrollbar{width:0}
+.mini-tabbar{flex:0 0 54px;height:54px;background:#fff;border-top:1px solid var(--line);display:flex}
+.mini-tabbar .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10.5px;color:var(--muted);cursor:pointer}
+.mini-tabbar .tb .i{font-size:16px;line-height:1}
+.mini-tabbar .tb.on{color:var(--primary)}
+.mini-tabbar .tb.plus .i{width:38px;height:38px;border-radius:50%;background:var(--grad-brand);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:20px;margin-top:-14px;box-shadow:0 4px 12px rgba(29,122,191,.35)}
+.mini-hero{background:var(--grad-brand);color:#fff;padding:14px 16px 42px;position:relative}
+.mini-hero h3{margin:0;font-size:16px;font-weight:600}
+.mini-hero .sub2{font-size:11.5px;opacity:.9;margin-top:2px}
+.mini-hero .org-switch{margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);
+  border-radius:20px;padding:3px 10px;font-size:11.5px}
+.mini-sec{margin:-30px 12px 12px;background:#fff;border-radius:12px;padding:12px;box-shadow:0 4px 14px rgba(28,45,64,.07)}
+.mini-sec h4{margin:0 0 8px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+.mini-sec h4 .more{font-size:11px;color:var(--muted);font-weight:400}
+.mini-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.mini-kpis .k .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.mini-kpis .k .l{font-size:10.5px;color:var(--muted);margin-top:1px}
+.mini-kpis .k .v.gold{color:var(--gold-deep)}
+.mini-list{margin:12px;background:#fff;border-radius:12px;overflow:hidden}
+.mini-cell{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.mini-cell:last-child{border-bottom:none}
+.mini-cell:active{background:var(--primary-tint)}
+.mini-cell .ci{width:28px;height:28px;border-radius:8px;background:var(--primary-soft);color:var(--primary);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 28px}
+.mini-cell .ct{flex:1;min-width:0}
+.mini-cell .ct b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-cell .ct span{font-size:11px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-cell .cr{font-size:11px;color:var(--muted);text-align:right}
+.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 4px}
+.mini-grid .g{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;cursor:pointer;border-radius:10px}
+.mini-grid .g:active{background:var(--primary-tint)}
+.mini-grid .g .gi{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:var(--primary-soft);color:var(--primary)}
+.mini-grid .g:nth-child(3n+2) .gi{background:var(--accent-soft);color:var(--accent)}
+.mini-grid .g:nth-child(3n+3) .gi{background:var(--gold-soft);color:var(--gold-deep)}
+.mini-grid .g .gt{font-size:11px;color:var(--sub);text-align:center;line-height:1.3}
+.mini-tabs{display:flex;gap:14px;padding:10px 14px 0;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.mini-tabs .t{font-size:12.5px;color:var(--sub);padding-bottom:8px;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent}
+.mini-tabs .t.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.mini-toolbar{display:flex;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line-2);align-items:center;overflow-x:auto}
+.mini-toolbar .chip{font-size:11.5px;border:1px solid var(--line);border-radius:14px;padding:3px 9px;color:var(--sub);white-space:nowrap;background:#fff}
+.mini-toolbar .chip.on{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.mini-card{margin:10px 12px;background:#fff;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(28,45,64,.05)}
+.mini-card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mini-card .tt{font-size:13.5px;font-weight:600;line-height:1.45}
+.mini-card .meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.7}
+.mini-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.mini-btn{border:1px solid var(--line);background:#fff;color:var(--sub);font-size:11.5px;padding:4px 10px;border-radius:14px;cursor:pointer}
+.mini-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.mini-btn.gold{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-deep)}
+.mini-empty{text-align:center;color:var(--muted);font-size:12px;padding:50px 0}
+.mini-form{margin:10px 12px}
+.mini-fld{background:#fff;border-radius:10px;padding:11px 13px;margin-bottom:9px}
+.mini-fld label{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+.mini-fld .v{font-size:13px;margin-top:4px;min-height:20px}
+.mini-fld input,.mini-fld select,.mini-fld textarea{width:100%;border:none;outline:none;font-size:13px;margin-top:4px;background:transparent;padding:0}
+.mini-fld.row2{display:flex;gap:10px}
+.mini-fld.row2 > div{flex:1;min-width:0}
+.mini-submit{margin:14px 12px 22px;background:var(--primary);color:#fff;text-align:center;border-radius:22px;padding:11px;
+  font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 6px 16px rgba(29,122,191,.28)}
+.mini-submit:active{background:var(--primary-hover)}
+.mini-submit.ghost{background:#fff;color:var(--primary);border:1px solid var(--primary-line);box-shadow:none}
+.mini-sheet-mask{position:absolute;inset:0;background:rgba(20,32,45,.42);z-index:20;display:none}
+.mini-sheet-mask.on{display:block}
+.mini-sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:12px 12px 18px;
+  transform:translateY(102%);transition:.22s;z-index:21}
+.mini-sheet.on{transform:none}
+.mini-sheet h4{margin:2px 0 10px;font-size:13.5px;text-align:center}
+.mini-sheet .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mini-sheet .it{padding:10px 4px;text-align:center;font-size:11.5px;color:var(--sub);border-radius:9px;background:#F7F9FC;cursor:pointer}
+.mini-sheet .it:active{background:var(--primary-soft);color:var(--primary)}
+.mini-login{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 26px;background:linear-gradient(180deg,#F7FBF4,#F1F7FD 60%,#fff)}
+.mini-login .logo{height:44px;margin-bottom:14px}
+.mini-login h2{margin:0;font-size:19px}
+.mini-login p{color:var(--muted);font-size:12px;margin:6px 0 22px}
+.mini-login .field{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:8px;align-items:center}
+.mini-login .field input{border:none;outline:none;font-size:14px;flex:1;background:transparent}
+.mini-login .agree{font-size:11px;color:var(--muted);margin:14px 0}
+.mini-note{font-size:11px;color:var(--muted);margin:8px 12px 0;line-height:1.7}
+.mini-badge{background:var(--danger);color:#fff;border-radius:9px;font-size:9.5px;padding:0 4px;line-height:14px;margin-left:4px}

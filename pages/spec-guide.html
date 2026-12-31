@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>实现规则标注说明 · 集团安全生产管理平台原型</title>
+<link rel="stylesheet" href="../styles.css" />
+<script src="../config.js"></script>
+<script src="../auth-gate.js"></script>
+</head>
+<body>
+<div class="view" style="max-width:1120px;margin:0 auto;padding:24px 20px 60px">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <img src="../img/logo-full.png" alt="厦门资源集团" style="height:32px" />
+    <a class="btn primary" href="../index.html">进入原型</a>
+  </div>
+  <div class="card"><div class="card-pad doc" style="max-width:none">
+
+    <h2>一、标注体系（原型即规格）</h2>
+    <table class="dt"><thead><tr><th>编号</th><th>含义</th><th>位置</th><th>阅读方式</th></tr></thead><tbody>
+      <tr><td><b>F01…</b></td><td>字段编号，与实体字段一一对应</td><td>表头、表单标签、详情键名后</td><td>点击 → 右侧「字段清单」定位该字段类型/必填/取值范围</td></tr>
+      <tr><td><b>C01…</b></td><td>筛选、查询与交互类控件</td><td>筛选标签后、交互控件旁</td><td>点击 → 「字段清单 · 页面控件」或「列表口径」查看规则</td></tr>
+      <tr><td><b>A01…</b></td><td>操作按钮与表头动作</td><td>按钮文字后、操作列表头</td><td>点击 → 该动作的权限、校验与留痕要求</td></tr>
+      <tr><td><b>P</b></td><td>页面级规则入口</td><td>页面标题后</td><td>点击 → 整页实现规则（8 个页签）</td></tr>
+    </tbody></table>
+    <p>顶栏「标注」开关控制编号整体显隐：演示时关闭，开发评审时打开。任一编号均可点击，规则抽屉与页面控件一一对应。</p>
+
+    <h2>二、规则抽屉的 8 个页签</h2>
+    <table class="dt"><thead><tr><th>页签</th><th>内容</th><th>开发用途</th></tr></thead><tbody>
+      <tr><td>页面说明</td><td>页面定位、业务规则要点、标注约定</td><td>理解业务意图与范围</td></tr>
+      <tr><td>字段清单</td><td>编号、字段键、类型、必填、取值范围/校验、非字段类控件</td><td>建表、DTO、校验</td></tr>
+      <tr><td>校验与交互</td><td>字段级规则 + 页面级交互（条件必填、联动）</td><td>前后端校验一致</td></tr>
+      <tr><td>状态机</td><td>当前状态 → 动作 → 目标状态 → 角色 → 条件</td><td>流程与权限实现</td></tr>
+      <tr><td>角色与数据权限</td><td>可见角色、数据范围、操作权限、脱敏与留痕</td><td>权限模型落地</td></tr>
+      <tr><td>列表口径</td><td>筛选条件、默认排序、分页、统计口径、空态</td><td>列表接口与索引</td></tr>
+      <tr><td>边界与异常</td><td>空态、异常态、超时、并发、超限</td><td>异常分支与文案</td></tr>
+      <tr><td>接口与外部系统</td><td>接口路径、数据口径、对接系统、通用约定</td><td>接口联调</td></tr>
+    </tbody></table>
+
+    <h2>三、字段字典与命名规范</h2>
+    <p>字段字典在原型侧边栏「规格与字典 → 字段字典」，覆盖 43 个实体。页面、表单校验、列表、导出与字典同源（js/data.js 的 ENTITIES）。</p>
+    <table class="dt"><thead><tr><th>约定</th><th>规则</th><th>示例</th></tr></thead><tbody>
+      <tr><td>业务主键</td><td>统一 xxCode</td><td>checkCode = 'JC' + 机构码 + yyyyMMdd + 流水</td></tr>
+      <tr><td>归属维度</td><td>orgCode / projectCode / area</td><td>数据权限按这三类条件拼接</td></tr>
+      <tr><td>状态字段</td><td>统一 status，取中文字典项</td><td>待审批 / 待整改 / 已归档</td></tr>
+      <tr><td>时间字段</td><td>xxxDate 日期；xxxTime / createdAt 日期时间</td><td>checkDate、occurTime、createdAt</td></tr>
+    </tbody></table>
+
+    <h2>四、最终色板（取自厦门资源集团标志）</h2>
+    <h3>品牌色 · 蓝（主色：导航、主按钮、选中态、图表主序列）</h3>
+    <div>
+      <span class="swatch"><i style="background:#1D7ABF"></i><b>blue-deep</b> <span class="mono tiny">#1D7ABF</span></span>
+      <span class="swatch"><i style="background:#3596D2"></i><b>blue</b> <span class="mono tiny">#3596D2</span></span>
+      <span class="swatch"><i style="background:#4EAFE2"></i><b>blue-light</b> <span class="mono tiny">#4EAFE2</span></span>
+      <span class="swatch"><i style="background:#EAF3FB"></i><b>blue-soft</b> <span class="mono tiny">#EAF3FB</span></span>
+      <span class="swatch"><i style="background:#C6E0F3"></i><b>blue-line</b> <span class="mono tiny">#C6E0F3</span></span>
+    </div>
+    <h3>品牌色 · 绿（辅色：辅助强调、图表第二序列）</h3>
+    <div>
+      <span class="swatch"><i style="background:#8AC43E"></i><b>green-light</b> <span class="mono tiny">#8AC43E</span></span>
+      <span class="swatch"><i style="background:#4C9A38"></i><b>green</b> <span class="mono tiny">#4C9A38</span></span>
+      <span class="swatch"><i style="background:#03783B"></i><b>green-deep</b> <span class="mono tiny">#03783B</span></span>
+      <span class="swatch"><i style="background:#EFF7E8"></i><b>green-soft</b> <span class="mono tiny">#EFF7E8</span></span>
+    </div>
+    <h3>强调色 · 金棕（只做强调与装饰，不做大面积底色）</h3>
+    <div>
+      <span class="swatch"><i style="background:#BDAC90"></i><b>gold-light</b> <span class="mono tiny">#BDAC90</span></span>
+      <span class="swatch"><i style="background:#A28162"></i><b>gold</b> <span class="mono tiny">#A28162</span></span>
+      <span class="swatch"><i style="background:#956E4D"></i><b>gold-deep</b> <span class="mono tiny">#956E4D</span></span>
+      <span class="swatch"><i style="background:#F8F2EA"></i><b>gold-soft</b> <span class="mono tiny">#F8F2EA</span></span>
+    </div>
+    <h3>状态色（独立于品牌色）</h3>
+    <div>
+      <span class="swatch"><i style="background:#0E9F6E"></i><b>success</b> <span class="mono tiny">#0E9F6E</span></span>
+      <span class="swatch"><i style="background:#D98A00"></i><b>warning</b> <span class="mono tiny">#D98A00</span></span>
+      <span class="swatch"><i style="background:#D64545"></i><b>danger</b> <span class="mono tiny">#D64545</span></span>
+      <span class="swatch"><i style="background:#5A6E85"></i><b>info</b> <span class="mono tiny">#5A6E85</span></span>
+    </div>
+    <h3>中性色</h3>
+    <div>
+      <span class="swatch"><i style="background:#F5F7F9"></i><b>bg</b> <span class="mono tiny">#F5F7F9</span></span>
+      <span class="swatch"><i style="background:#FFFFFF"></i><b>card</b> <span class="mono tiny">#FFFFFF</span></span>
+      <span class="swatch"><i style="background:#E5EAF0"></i><b>line</b> <span class="mono tiny">#E5EAF0</span></span>
+      <span class="swatch"><i style="background:#242A31"></i><b>text</b> <span class="mono tiny">#242A31</span></span>
+      <span class="swatch"><i style="background:#5A6673"></i><b>sub</b> <span class="mono tiny">#5A6673</span></span>
+      <span class="swatch"><i style="background:#8B95A3"></i><b>muted</b> <span class="mono tiny">#8B95A3</span></span>
+    </div>
+    <p class="tiny muted">用色规则：① 品牌绿不作成功色；② 金棕只用于强调（关键指标装饰线、注意态、KPI 数字），不做大面积底色；③ 背景低饱和浅灰白、卡片白底 1px 描边，避免高饱和大色块；④ 表格与表单文字对比度 ≥4.5:1；⑤ 全站只引用 CSS 变量，无散落硬编码色值。</p>
+
+    <h2>五、3 分钟走查路径</h2>
+    <p>工作台（我的待办）→ 人员与履职 · 四类人员管理（字段编号、字段清单）→ 危险源与隐患 · 隐患排查治理（打开详情走审批→整改→审核→复核→归档）→ 驾驶舱与报表 · 领导驾驶舱（从风险点发起督办）→ 小程序端（隐患上报 / 巡更时长不足不可提交）。</p>
+  </div></div>
+</div>
+</body>
+</html>

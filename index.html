@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>集团安全生产管理平台 · 高保真可交互原型（原型即规格）</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="mobile.css" />
+<script src="config.js"></script>
+<script src="auth-gate.js"></script>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="img/logo-full.png" alt="厦门资源集团" />
+    </div>
+    <div class="brand-divider"></div>
+    <div class="brand-text">
+      <div class="brand-name">集团安全生产管理平台</div>
+      <div class="brand-sub">原型即规格 · 高保真可交互 · V1.0</div>
+    </div>
+    <div class="nav-search">
+      <input id="navSearch" type="text" placeholder="搜索页面 / 模块" autocomplete="off" />
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot" id="sidebarFoot"></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="collapseBtn" title="收起/展开导航">☰</button>
+        <div class="crumb" id="crumb"></div>
+      </div>
+      <div class="topbar-right">
+        <label class="switch-wrap" title="打开后页面上每个控件旁显示规则编号，点击可查看实现规则">
+          <span class="switch-label">标注</span>
+          <span class="switch" id="specSwitch"><i></i></span>
+        </label>
+        <div class="role-picker">
+          <span class="role-hint">当前角色</span>
+          <select id="roleSelect"></select>
+        </div>
+        <div class="pager-link" id="mobileEntry" title="打开小程序端原型">小程序端</div>
+        <div class="user-chip">
+          <span class="avatar" id="userAvatar">陈</span>
+          <span class="user-meta" id="userMeta"></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="view" id="view"></main>
+  </div>
+</div>
+
+<aside class="spec-drawer" id="specDrawer" aria-hidden="true">
+  <div class="spec-drawer-head">
+    <div>
+      <div class="spec-drawer-title">实现规则 · <span id="specDrawerPage"></span></div>
+      <div class="spec-drawer-sub">标注编号与页面控件一一对应，开发按编号取规则</div>
+    </div>
+    <button class="icon-btn" id="specClose" title="关闭">✕</button>
+  </div>
+  <div class="spec-drawer-tabs" id="specTabs"></div>
+  <div class="spec-drawer-body" id="specBody"></div>
+</aside>
+<div class="spec-mask" id="specMask"></div>
+
+<div class="modal-root" id="modalRoot"></div>
+<div class="toast-root" id="toastRoot"></div>
+<div class="float-tip" id="floatTip"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/pages-a.js"></script>
+<script src="js/pages-b.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views.js"></script>
+<script src="js/custom.js"></script>
+<script src="js/custom-b.js"></script>
+<script src="js/mobile.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
