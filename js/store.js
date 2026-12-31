@@ -143,11 +143,13 @@
     const persons = GEN_people_cache();
     /* 为演示角色（登录人）预置履职记录，保证“个人履职分析”有数 */
     ROLES.forEach((r, ri2) => {
+      const orgProjects = projectsOf(r.org).length ? projectsOf(r.org) : PROJECTS;
       for (let k = 0; k < 9; k++) {
+        const proj = pick(orgProjects);
         rows.push({
           dutyCode: 'LZ' + pad(9000 + ri2 * 10 + k, 4), personName: r.user, orgCode: r.org,
-          projectCode: pick(projectsOf(r.org)).code, matterType: pick(DUTY_MATTERS), dutyDate: dateOf(-ri(26)),
-          location: projectName(pick(projectsOf(r.org)).code) + '·' + pick(['东门', '主楼', '作业面 3F', '配电房']),
+          projectCode: proj.code, matterType: pick(DUTY_MATTERS), dutyDate: dateOf(-ri(26)),
+          location: projectName(proj.code) + '·' + pick(['东门', '主楼', '作业面 3F', '配电房']),
           content: '现场巡查危险源管控措施落实情况，防护设施完好，作业人员防护用品佩戴规范。',
           relatedCheck: '', coWorkers: '', photos: '1 张', validDays: 1 + ri(2),
           status: '达标', source: k % 3 === 0 ? 'PC 端' : '小程序', createdAt: dtOf(-ri(26), 10, 20)
@@ -817,14 +819,14 @@
         const raw = localStorage.getItem(LS_KEY);
         if (!raw) return null;
         const o = JSON.parse(raw);
-        if (!o.__v || o.__v !== 2) return null;
+        if (!o.__v || o.__v !== 3) return null;
         delete o.__v;
         return o;
       } catch (e) { return null; }
     },
     persist() {
       try {
-        const o = Object.assign({}, this.data, { __v: 2 });
+        const o = Object.assign({}, this.data, { __v: 3 });
         localStorage.setItem(LS_KEY, JSON.stringify(o));
       } catch (e) { /* 超限时退化为内存模式，不影响演示 */ }
     },
