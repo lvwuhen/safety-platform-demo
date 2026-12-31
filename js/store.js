@@ -130,7 +130,8 @@
       matters.forEach((m, j) => {
         rows.push({
           ruleCode: 'GZ' + pad(rows.length + 1, 3), personLevel: c[0], gcType: c[1], matterType: m,
-          freq: pick(['每周重复', '每月重复', '每季重复']), requireCount: 2 + ri(4), validDays: 1 + ri(3),
+          freq: pick(['每周', '每月', '每季']), requireCount: 1 + ri(3), validDays: 1 + ri(3),
+          onlyCheckCount: i % 3 === 0 ? '是' : '否',
           orgScope: i < 2 ? '集团本部' : '', effectDate: dateOf(-90), status: '启用'
         });
       });
@@ -236,11 +237,18 @@
         checkType: pick(enumOf('inspectionType').map(x => x[0])),
         hazardSourceCode: i % 3 === 0 ? 'WXY' + pick(['SC', 'GC', 'CB']) + pad(ri(120) + 1, 4) : '',
         checkDate: dateOf(-ri(35)), checker: nameOf(), participants: 1 + ri(5),
+        location: proj.name + '·' + pick(['东门', '主楼 1F', '作业面 3F', '配电房', '材料堆场']),
         hazardCount: hz,
         maxLevel: hz === 0 ? '—' : maxLevel,
         punish: i % 8 === 0 ? '是' : '否',
         deadline: dateOf(-ri(35) + 7),
         status: hz === 0 ? '正常' : status,
+        checkStatus: hz === 0 ? '正常' : '存在隐患',
+        needAudit: i % 6 === 0 ? '是' : '否',
+        unitLeader: nameOf(),
+        ccUsers: i % 4 === 0 ? nameOf() : '',
+        delayStatus: i % 9 === 0 ? '已延期' : '未延期',
+        overdue: i % 7 === 0 ? '是' : '否',
         aiSuggestion: i % 5 === 0 ? '建议：对临边防护缺失处加装定型化护栏，并在 3 日内完成二次验收（AI建议，仅供参考）。' : '',
         tags: i % 4 === 0 ? ['重点部位'] : (i % 3 === 0 ? ['季节检查'] : []),
         createdAt: dtOf(-ri(35), 9, 40)
@@ -287,10 +295,13 @@
         name: proj.name + pick(['夜间巡更', '日常巡检', '汛期巡查', '重点部位巡更']),
         orgCode: org, projectCode: proj.code, executor: nameOf(),
         period: dateOf(-20) + ' ~ ' + dateOf(10 + ri(40)),
-        freq: pick(['每日重复', '每日重复', '每周重复']), timesPerDay: 1 + ri(3),
+        freq: pick(['每日', '每日', '每周', '每旬']), timesPerDay: 1 + ri(3),
         durationMin: pick([15, 20, 30, 45]),
         hazardSources: pick(['配电房、有限空间、材料堆场', '临边洞口、塔吊、加工区', '围墙、水体边坡、看护房']),
         auditUser: nameOf(),
+        flowRole: pick(['我的创建', '我的审核', '我的审批']),
+        targetRate: 60 + ri(40),
+        customTarget: i % 5 === 0 ? '是' : '否',
         status: pick(['待审核', '待审批', '进行中', '进行中', '已结束', '已禁用']),
         createdAt: dtOf(-(20 + ri(60)), 11, 5)
       });
@@ -1010,14 +1021,14 @@
         const raw = localStorage.getItem(LS_KEY);
         if (!raw) return null;
         const o = JSON.parse(raw);
-        if (!o.__v || o.__v !== 4) return null;
+        if (!o.__v || o.__v !== 5) return null;
         delete o.__v;
         return o;
       } catch (e) { return null; }
     },
     persist() {
       try {
-        const o = Object.assign({}, this.data, { __v: 4 });
+        const o = Object.assign({}, this.data, { __v: 5 });
         localStorage.setItem(LS_KEY, JSON.stringify(o));
       } catch (e) { /* 超限时退化为内存模式，不影响演示 */ }
     },

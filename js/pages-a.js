@@ -280,13 +280,14 @@ addPage({
 addPage({
   id: 'inspection-mine', name: '隐患排查治理', group: 'g-hazard', entity: 'inspection', itemName: '检查单', codePrefix: 'JC',
   desc: '以检查单为主线，把“发现—审批—整改—整改审核—复核—归档”闭环固化；现场填报或小程序快捷新增，按配置的审批人、审核人自动流转。',
-  columns: ['checkCode', 'title', 'projectCode', 'checkType', 'checkDate', 'hazardCount', 'maxLevel', 'deadline', 'status'],
-  filters: [{ k: 'status', label: '状态', enum: 'inspectionStatus', type: 'select' }, { k: 'maxLevel', label: '隐患等级', enum: 'hazardLevel', type: 'select' }, { k: 'punish', label: '是否处罚', enum: 'yesNo', type: 'select' }, { k: 'checkDate', label: '检查日期', type: 'date' }],
+  columns: ['title', 'location', 'hazardCount', 'checker', 'inspectedOrg', 'unitLeader', 'hazardSourceCode', 'checkStatus', 'checkDate', 'status', 'overdue', 'delayStatus', 'tags'],
+  filters: [{ k: 'title', label: '标题', type: 'text', ph: '请输入标题' }, { k: 'status', label: '处理状态', enum: 'inspectionStatus', type: 'select' }, { k: 'checkStatus', label: '检查情况', enum: 'checkStatus', type: 'select' }, { k: 'checker', label: '检查人员', type: 'text', ph: '请输入姓名' }, { k: 'maxLevel', label: '隐患等级', enum: 'hazardLevel', type: 'select' }, { k: 'checkDate', label: '创建日期', type: 'date' }, { k: 'delayStatus', label: '延期状态', enum: 'delayStatus', type: 'select' }, { k: 'punish', label: '是否处罚', enum: 'yesNo', type: 'select' }, { k: 'inspectedOrg', label: '受检单位', type: 'text', ph: '请输入受检单位' }],
   tabs: [
     { k: 'all', label: '全部' },
     { k: 'todo', label: '待办', filter: { status: ['待审批', '待整改', '待整改审核', '待复核'] } },
     { k: 'done', label: '已办', filter: { status: ['已整改', '审核驳回', '审批驳回'] } },
-    { k: 'closed', label: '办结', filter: { status: ['已归档', '正常'] } }
+    { k: 'closed', label: '办结', filter: { status: ['已归档', '正常'] } },
+    { k: 'overdue', label: '逾期', filter: { overdue: '是' } }
   ],
   defaultSort: { k: 'createdAt', dir: 'desc' },
   actions: [{ key: 'create', label: '新建检查单', primary: true }, { key: 'export', label: '导出检查单' }],
@@ -361,8 +362,8 @@ addPage({
 addPage({
   id: 'patrol-deploy', name: '巡更部署', group: 'g-patrol', entity: 'patrolDeploy', itemName: '巡更部署', codePrefix: 'XB',
   desc: '新建巡更部署：指定项目、执行人、周期、频次、时长与巡更危险源，经审核审批后自动生成周期任务。',
-  columns: ['deployCode', 'name', 'projectCode', 'executor', 'period', 'freq', 'durationMin', 'hazardSources', 'status'],
-  filters: [{ k: 'status', label: '状态', enum: 'patrolDeployStatus', type: 'select' }, { k: 'orgCode', label: '机构', type: 'org' }, { k: 'freq', label: '频次', enum: 'freq', type: 'select' }],
+  columns: ['name', 'projectCode', 'period', 'freq', 'executor', 'createdAt', 'status', 'targetRate', 'durationMin', 'flowRole'],
+  filters: [{ k: 'flowRole', label: '流程角色', enum: 'flowRole', type: 'select' }, { k: 'name', label: '标题', type: 'text', ph: '请输入标题' }, { k: 'orgCode', label: '机构', type: 'org' }, { k: 'freq', label: '频次', enum: 'freq', type: 'select' }, { k: 'targetRate', label: '达标率', type: 'text', ph: '如 80~90 或 自定义' }, { k: 'status', label: '状态', enum: 'patrolDeployStatus', type: 'select' }],
   defaultSort: { k: 'createdAt', dir: 'desc' },
   actions: [{ key: 'create', label: '新建巡更部署', primary: true }],
   rowActions: [{ key: 'detail', label: '详情' }, { key: 'edit', label: '编辑' }, { key: 'toggle', label: '禁用/启用' }],

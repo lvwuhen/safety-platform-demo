@@ -150,8 +150,8 @@ addPage({
 addPage({
   id: 'approval-order', name: '流程单列表', group: 'g-flow', entity: 'approvalOrder', itemName: '流程单',
   desc: '按我的创建、我的审核、我的审批与全部归集查看流程单；支持按作业等级与状态筛选，进入办理。',
-  columns: ['orderCode', 'orderType', 'workLevel', 'projectCode', 'workUnit', 'part', 'planRange', 'status', 'currentNode'],
-  filters: [{ k: 'orderType', label: '审批类型', enum: 'orderType', type: 'select' }, { k: 'workLevel', label: '作业等级', enum: 'workLevel', type: 'select' }, { k: 'status', label: '流程状态', enum: 'orderStatus', type: 'select' }],
+  columns: ['orderCode', 'orderType', 'workLevel', 'projectCode', 'workUnit', 'part', 'planRange', 'fieldLeader', 'status'],
+  filters: [{ k: 'status', label: '流程状态', enum: 'orderStatus', type: 'select' }, { k: 'workUnit', label: '作业单位', type: 'text', ph: '请输入作业单位' }, { k: 'fieldLeader', label: '现场作业负责人', type: 'text', ph: '请输入姓名' }, { k: 'workLevel', label: '作业等级', enum: 'workLevel', type: 'select' }],
   tabs: [
     { k: 'mine', label: '我的创建', filter: {} },
     { k: 'audit', label: '我的审核', filter: { status: ['待审核'] } },

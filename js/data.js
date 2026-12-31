@@ -57,7 +57,10 @@ const ENUMS = {
     ['安全传达部署', '安全传达部署', 'blue'], ['安全标准建设', '安全标准建设', 'blue'], ['安全检测验收', '安全检测验收', 'blue'],
     ['安全审批', '安全审批', 'blue'], ['设备安全管理', '设备安全管理', 'blue'], ['应急管理', '应急管理', 'blue'],
     ['隐患排查治理', '隐患排查治理', 'orange'], ['其他工作', '其他工作', 'gray']] },
-  freq: { label: '频次', items: [['每日重复', '每日重复', 'blue'], ['每周重复', '每周重复', 'blue'], ['每月重复', '每月重复', 'blue'], ['每季重复', '每季重复', 'blue'], ['每年重复', '每年重复', 'gold'], ['不重复', '不重复', 'gray'], ['自选时间', '自选时间', 'gray']] },
+  freq: { label: '频次', items: [['每日', '每日', 'blue'], ['每周', '每周', 'blue'], ['每旬', '每旬', 'blue'], ['每月', '每月', 'blue'], ['每季', '每季', 'blue'], ['每年', '每年', 'gold']] },
+  delayStatus: { label: '延期状态', items: [['未延期', '未延期', 'gray'], ['已延期', '已延期', 'gold'], ['延期驳回', '延期驳回', 'red']] },
+  hazardStatus: { label: '危险源流程状态', items: [['待提交', '待提交', 'gray'], ['待审核', '待审核', 'orange'], ['待审批', '待审批', 'orange'], ['已通过', '已通过', 'green'], ['审核驳回', '审核驳回', 'red'], ['审批驳回', '审批驳回', 'red']] },
+  flowRole: { label: '流程角色', items: [['我的创建', '我的创建', 'blue'], ['我的审核', '我的审核', 'orange'], ['我的审批', '我的审批', 'gold']] },
   hazardClass: { label: '危险源类别', items: [['生产经营', '生产经营', 'blue'], ['工程建设', '工程建设', 'gold'], ['储备地', '储备地', 'orange']] },
   riskLevel: { label: '风险等级', items: [['一级', '一级（重大）', 'red'], ['二级', '二级（较大）', 'orange'], ['三级', '三级（一般）', 'blue'], ['四级', '四级（低）', 'gray']] },
   controlLevel: { label: '管控层级', items: [['公司级', '公司级', 'gold'], ['项目级', '项目级', 'blue'], ['班组级', '班组级', 'gray'], ['岗位级', '岗位级', 'gray']] },
@@ -192,6 +195,7 @@ const ENTITIES = {
       ['validDays', '单次有效天数', 'number', { req: 1, min: 1, max: 31, w: 120, note: '同一天多次履职只计一次；有效天数累加用于月度达标判定' }],
       ['orgScope', '适用机构', 'text', { w: 140, note: '为空表示全集团适用；机构级配置覆盖集团级配置' }],
       ['effectDate', '生效日期', 'date', { w: 110 }],
+      ['onlyCheckCount', '仅按安全检查次数统计有效履职天数', 'select', { enum: 'yesNo', w: 200, note: '现网原字段：勾“是”后巡更类履职不计入有效履职天数' }],
       ['status', '状态', 'select', { enum: 'enabled', w: 80 }]
     ]
   },
@@ -229,6 +233,7 @@ const ENTITIES = {
       ['checkType', '检查类型', 'select', { enum: 'inspectionType', req: 1, w: 100 }],
       ['hazardSourceCode', '关联危险源', 'text', { w: 130, note: '一源一检查：由危险源档案带出，可为空（综合检查）' }],
       ['checkDate', '检查日期', 'date', { req: 1, w: 110 }],
+      ['location', '位置', 'text', { w: 160, note: '现网：PC 手填 / 小程序自动定位，必填' }],
       ['checker', '检查人', 'text', { req: 1, w: 120 }],
       ['participants', '参与人次', 'number', { min: 1, max: 50, w: 90 }],
       ['hazardCount', '隐患数', 'number', { w: 80, note: '由隐患明细汇总，只读' }],
@@ -236,6 +241,12 @@ const ENTITIES = {
       ['punish', '是否处罚', 'select', { enum: 'yesNo', w: 90 }],
       ['deadline', '整改期限', 'date', { w: 110, note: '默认 = 检查日期 + 7 天（重大隐患 +3 天）；延期后重新计时' }],
       ['status', '状态', 'select', { enum: 'inspectionStatus', w: 110, note: '状态机见本页“状态机”页签；不可跨节点跳转' }],
+      ['checkStatus', '检查状态', 'select', { enum: 'checkStatus', req: 1, w: 110, note: '现网必填，默认“正常”：=正常 时不产生隐患明细，流程直接归档为正常' }],
+      ['needAudit', '隐患审核', 'select', { enum: 'yesNo', req: 1, w: 100, note: '现网必填，默认“否”：=是 时须隐患审核人审核后才可提交整改' }],
+      ['unitLeader', '受检单位负责人', 'text', { req: 1, w: 130, note: '现网必填，取自受检单位人员档案（姓名-岗位角色）' }],
+      ['ccUsers', '抄送人员', 'text', { w: 140, note: '现网选填，可多人；抄送人可在“抄送”页签查看' }],
+      ['delayStatus', '延期状态', 'select', { enum: 'delayStatus', w: 100, note: '由延期申请记录派生，非手工填写' }],
+      ['overdue', '是否逾期', 'select', { enum: 'yesNo', w: 100, note: '当前日期 > 整改期限且未归档置“是”，每日 09:00 刷新' }],
       ['aiSuggestion', 'AI整改建议', 'textarea', { w: 0, list: 0, note: 'AI 输出仅作参考，标注“AI建议”，不进入考核数据' }],
       ['tags', '个人标签', 'tags', { w: 120 }],
       ['createdAt', '创建时间', 'datetime', { w: 140, ro: 1 }]
@@ -274,6 +285,9 @@ const ENTITIES = {
       ['durationMin', '要求时长(分钟)', 'number', { req: 1, min: 5, max: 240, w: 130, note: '时长达标才算有效任务，未达标不可提交' }],
       ['hazardSources', '巡更部位（危险源）', 'text', { w: 200, note: '逐部位填写结果；至少 1 个部位' }],
       ['auditUser', '审核人/审批人', 'text', { w: 140 }],
+      ['flowRole', '流程角色', 'select', { enum: 'flowRole', w: 130, note: '现网筛选项：我的创建 / 我的审核 / 我的审批' }],
+      ['targetRate', '达标率(%)', 'number', { min: 0, max: 100, w: 110, note: '现网列可排序，筛选项按区间过滤，另有“自定义”区间' }],
+      ['customTarget', '自定义达标率', 'select', { enum: 'yesNo', w: 130, note: '=是 时按自定义区间判定达标，否则按默认 80%' }],
       ['status', '状态', 'select', { enum: 'patrolDeployStatus', w: 110 }],
       ['createdAt', '创建时间', 'datetime', { w: 140, ro: 1 }]
     ]
